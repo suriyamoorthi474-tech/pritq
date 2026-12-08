@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3f35">
+<title>Super admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1e8;--cd:#fff;--sf:#f3efe4;--ink:#1b1d1a;--mut:#69705f;--ln:#e3ddcd;--pri:#0e5a4a;--link:#0e5a4a;--side:#0e3f35;--acc:#e84a1c;--yl:#ffb703;--cy:#2ec4b6;--ok:#0b7a48;--okbg:#d9f5e7;--er:#b3231f;--erbg:#fde3e2;--wn:#7a4a00;--wnbg:#fff1c7;--sh:0 10px 24px -16px #1b2a2455;--r:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#101310;--cd:#1a1d19;--sf:#242822;--ink:#f1f3ec;--mut:#a4ab9a;--ln:#343a31;--pri:#14806a;--link:#3fd0b0;--side:#0b1f1b;--acc:#ff6a3d;--ok:#5fe3a4;--okbg:#103d34;--er:#ff9a95;--erbg:#4a1d3a;--wn:#ffd569;--wnbg:#42341f;--sh:0 12px 26px -16px #000}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14.5px/1.5 "DM Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Space Grotesk","DM Sans",system-ui,sans-serif;margin:0}
+a{color:var(--link);font-weight:700}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.mut{color:var(--mut);font-size:13px}
+small{color:var(--mut);font-size:12px;font-weight:600}
+
+/* ---------- layout ---------- */
+.app{display:block}
+.side{position:sticky;top:0;z-index:30;background:var(--side);color:#fff;padding:10px 12px 8px}
+.logo{display:flex;align-items:center;gap:10px;font:700 16px "Space Grotesk",sans-serif;padding:2px 4px 8px}
+.logo .lg{width:34px;height:34px;border-radius:11px;background:var(--yl);display:grid;place-items:center;grid-auto-flow:column;gap:0}
+.logo .lg i{width:7px;height:7px;border-radius:50%;margin-right:-2px}
+.logo .lg i:nth-child(1){background:#0e5a4a}.logo .lg i:nth-child(2){background:#e84a1c}.logo .lg i:nth-child(3){background:#1b1d1a;margin-right:0}
+.logo small{display:block;color:#ffffff99;font:600 11px "DM Sans",sans-serif}
+.menu{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:relative}
+.menu::-webkit-scrollbar{display:none}
+.menu a{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:#ffffffcc;font-weight:700;font-size:13.5px;padding:8px 13px;border-radius:12px;white-space:nowrap}
+.menu a i{font-style:normal;font-size:16px}
+.menu a:hover{background:#ffffff1c;color:#fff}
+.menu a.on{background:var(--yl);color:#1b1d1a}
+.menu .grp{display:none}
+.nb{display:inline-block;min-width:20px;text-align:center;background:var(--acc);color:#fff;border-radius:99px;padding:0 6px;font-size:11.5px;line-height:19px;margin-left:auto}
+.menu a.on .nb{background:#1b1d1a}
+.main{padding:14px 14px calc(40px + env(safe-area-inset-bottom));max-width:1180px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
+.bar h1{font-size:22px;line-height:1.2}
+.bar .mut{display:block;margin-top:2px}
+.bar .acts{display:flex;gap:8px}
+.bar .acts a{text-decoration:none;color:var(--ink);background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;font-weight:800;font-size:13px}
+.bar .acts a:hover{background:var(--sf)}
+@media(min-width:900px){
+  .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+  .side{height:100vh;padding:18px 14px;display:flex;flex-direction:column}
+  .logo{padding:2px 8px 18px;font-size:18px}
+  .menu{flex-direction:column;overflow:visible;gap:3px}
+  .menu a{padding:10px 12px}
+  .menu .grp{display:block;color:#ffffff77;font:800 10.5px "DM Sans",sans-serif;letter-spacing:.1em;margin:14px 10px 4px}
+  .main{padding:26px 30px 50px}
+}
+
+/* ---------- cards ---------- */
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin:0 0 16px;box-shadow:var(--sh)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hd h2{font-size:16px}
+.sub{margin:20px 0 8px;font:700 12px "Space Grotesk",sans-serif;color:var(--mut);letter-spacing:.06em}
+.msg{background:var(--yl);color:#1b1d1a;border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:700;overflow-wrap:anywhere}
+.msg code{background:#1b1d1a22;color:inherit}
+.fresh{display:none;background:var(--acc);color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:800;cursor:pointer;text-align:center}
+.empty{padding:22px;text-align:center;color:var(--mut);background:var(--sf);border-radius:14px;font-weight:700}
+
+/* KPI */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin-bottom:16px}
+.k{display:flex;gap:12px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);padding:14px;box-shadow:var(--sh);min-width:0}
+.card .k{box-shadow:none;background:var(--sf);border-color:transparent}
+.ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-style:normal;background:#2ec4b633}
+.ico.c2{background:#e84a1c26}.ico.c3{background:#ffb70344}.ico.c4{background:#0e5a4a26}.ico.c5{background:#7b61ff26}
+.k b{display:block;font:700 22px/1.15 "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.k b.ok{color:var(--ok)}.k b.bad{color:var(--er)}
+.k span{display:block;color:var(--mut);font-size:12.5px;font-weight:700;margin-top:2px}
+.k div{min-width:0}
+
+/* overview extras */
+.two{display:grid;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.att{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--sf);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.att:hover{background:var(--ln)}
+.att:after{content:"›";margin-left:auto;font-size:20px;color:var(--mut)}
+.att.good{color:var(--ok);background:var(--okbg)}.att.good:after{content:""}
+.top1{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.top1:last-child{border-bottom:0}
+.top1 .bar2{grid-column:1/-1;height:7px;border-radius:7px;background:var(--sf);overflow:hidden}
+.bar2 i,.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--pri));border-radius:7px;width:0}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--sf);border-radius:14px;padding:14px 8px;font-weight:800;font-size:13px;text-align:center}
+.quick a i{font-style:normal;font-size:24px}
+.quick a:hover{background:var(--ln)}
+
+/* join requests */
+.rq{border:2px solid var(--acc);background:var(--sf);border-radius:16px;padding:13px 14px;margin-bottom:12px;overflow-wrap:anywhere}
+.rq h3{font-size:15px;margin-bottom:2px}
+.rq .ln{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.rq .ln a{text-decoration:none;background:var(--cd);border-radius:99px;padding:5px 12px;font-size:13px;border:1px solid var(--ln)}
+.rq p{margin:6px 0 0}
+.rq form{margin-top:10px}
+.newtag{background:var(--acc);color:#fff;border-radius:99px;padding:2px 9px;font:800 11px "DM Sans",sans-serif;margin-left:6px}
+details.mk summary{cursor:pointer;font-weight:800;color:var(--link);list-style:none;display:inline-block;background:var(--cd);border-radius:12px;padding:9px 14px;border:2px solid var(--pri)}
+details.mk summary::-webkit-details-marker{display:none}
+details.mk[open] summary{background:var(--pri);color:#fff;margin-bottom:10px}
+
+/* cards grid */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.sc,.cc{background:var(--sf);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.sc.off{opacity:.8}
+.sc .h,.cc .h,.adc .h{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.sc h3,.cc h3,.adc h3{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.sc .ar{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok);background:var(--okbg)}.pill.bad{color:var(--er);background:var(--erbg)}.pill.wn{color:var(--wn);background:var(--wnbg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats.c2{grid-template-columns:1fr 1fr}.stats.c1{grid-template-columns:1fr}
+.stats div{background:var(--cd);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font:700 16px "Space Grotesk",sans-serif}
+.stats span{font-size:11.5px;color:var(--mut);font-weight:700}
+.pb{background:var(--erbg);color:var(--er);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
+.own{font-size:13px;overflow-wrap:anywhere}
+details.key summary{cursor:pointer;font-weight:800;font-size:12.5px;color:var(--link);list-style:none}
+details.key summary::-webkit-details-marker{display:none}
+details.key summary:before{content:"🔑 "}
+code{display:block;background:var(--cd);padding:8px 10px;border-radius:10px;margin-top:6px;word-break:break-all;font-size:12px}
+.acts2{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.acts2 form{display:flex;gap:8px;flex-wrap:wrap}
+.acts2 input{flex:1;min-width:110px}
+.cc{border-left:6px solid var(--acc)}
+.cc.brandc{border-left-color:var(--cy)}
+.cc.off{opacity:.7;border-left-color:var(--ln)}
+.cc .off-big{font:700 20px "Space Grotesk",sans-serif;color:var(--acc);overflow-wrap:anywhere}
+.cc.brandc .off-big{color:var(--link)}
+.cc .meta{font-size:13px;color:var(--mut);font-weight:600;overflow-wrap:anywhere}
+.cc .acts2{flex-direction:row;flex-wrap:wrap}
+.cc .acts2 form{display:inline}
+.search{max-width:340px;width:100%}
+
+/* ads */
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-weight:700;font-size:13.5px}
+.chk label,.nf label.ck{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.nf input[type=checkbox]{width:auto}
+.dt{font-weight:800;font-size:12.5px;color:var(--mut);display:block}
+.dt input{margin-top:4px;font-weight:500;color:var(--ink)}
+.adc{border:1px solid var(--ln);background:var(--sf);border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.adc.off{opacity:.75}
+.adc .meta{margin:8px 0;font-size:13px;color:var(--mut);font-weight:600}
+.adc .st3{display:flex;gap:18px;margin:6px 0 10px;font-size:12.5px;color:var(--mut);font-weight:700}
+.adc .st3 b{display:block;font:700 18px "Space Grotesk",sans-serif;color:var(--ink)}
+.adc .adimg{display:block;max-height:64px;border-radius:10px;margin-top:8px}
+.adc.addnew{border-style:dashed}
+
+/* tables */
+.scroll{overflow-x:auto;border-radius:12px}
+.tall{max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;vertical-align:middle;white-space:nowrap;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:var(--sf);position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+tr.sum td{font-weight:800;background:var(--sf);position:sticky;bottom:0}
+
+td .bar{display:block;height:6px;border-radius:6px;background:var(--sf);margin-top:5px;min-width:70px;overflow:hidden}
+
+/* forms */
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button,textarea{font:inherit;font-size:14px}
+input,select,textarea{padding:10px 12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri)}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:#fff;font-weight:800;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.96)}
+button.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ln)}
+button.g:hover{background:var(--sf)}
+button.del{background:var(--er);color:#fff}
+[data-theme] button.del{color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.row{margin-top:12px;padding-top:12px;border-top:2px dashed var(--ln)}
+.nf{display:grid;gap:10px}
+@media(min-width:620px){.nf{grid-template-columns:1fr 1fr}.nf .full{grid-column:1/-1}}
+.nf input,.nf select,.nf textarea{width:100%}
+.nf button{padding:13px 18px}
+.nf.flat{padding:0}
+.lbl{display:block;font-size:12px;font-weight:800;color:var(--mut);margin:0 0 4px 2px}
+
+/* storage */
+.disk{margin:14px 0 4px}
+.disk .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.disk .b{height:12px;border-radius:12px;background:var(--sf);overflow:hidden}
+.disk .b i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,var(--cy),var(--pri));width:0}
+.disk.low .b i{background:linear-gradient(90deg,var(--yl),var(--er))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chip{background:var(--sf);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700}
+.danger{margin-top:18px;border:2px dashed var(--er);border-radius:16px;padding:14px}
+.danger h3{font-size:12px;color:var(--er);margin-bottom:4px}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+
+{% macro adform(a, places) %}
+<form method="post" action="/super/ads/save" enctype="multipart/form-data" class="nf">
+  {% if a %}<input type="hidden" name="id" value="{{ a.id }}">{% endif %}
+  <input name="title" value="{{ a.title if a else '' }}" placeholder="Advertiser / title (ex: Sri Tuition)" maxlength="60" required>
+  <input name="link" value="{{ a.link if a else '' }}" placeholder="WhatsApp number illa https:// link (optional)">
+  <input name="text" value="{{ a.text if a else '' }}" placeholder="Short text (ex: 10th &amp; 12th maths, Velachery)" maxlength="140" class="full">
+  <input name="areas" value="{{ a.areas if a else '' }}" list="area-list" placeholder="Areas (comma-la). Blank = ellaa areas" class="full">
+  <div class="full chk"><b>Enga kaattanum?</b>
+    {% for k, label in places %}<label><input type="checkbox" name="places" value="{{ k }}" {{ 'checked' if (a and k in a.place_list) or (not a and k == 'wait') }}>{{ label }}</label>{% endfor %}
+  </div>
+  <label class="dt">Start date <small>(optional)</small><input type="date" name="starts" value="{{ a.starts if a else '' }}"></label>
+  <label class="dt">End date <small>(optional)</small><input type="date" name="ends" value="{{ a.ends if a else '' }}"></label>
+  <label class="full dt">Image upload <small>(jpg / png / webp, 300 KB-ku kammi)</small><input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+  <input name="image_url" placeholder="illa image link paste pannunga (https://.../photo.jpg)" class="full" inputmode="url">
+  {% if a and a.image %}<div class="full chk"><label><input type="checkbox" name="remove_img" value="1">Ippo irukkura image-a remove pannu</label></div>{% endif %}
+  <button class="full">{{ 'Save changes' if a else '+ Add ad' }}</button>
+</form>
+{% endmacro %}
+
+<div class="app">
+
+<aside class="side">
+  <div class="logo"><span class="lg" aria-hidden="true"><i></i><i></i><i></i></span><div>Super admin<small>Control panel</small></div></div>
+  <nav class="menu" id="nav" aria-label="Sections">
+    <a href="#overview" data-tab="overview" data-title="Overview" data-sub="Ippo irukkura nilamai"><i>🏠</i>Overview</a>
+    <a href="#requests" data-tab="requests" data-title="Join requests" data-sub="Pudhu kadai requests"><i>📩</i>Requests{% if jreqs %}<span class="nb" id="nb">{{ jreqs|length }}</span>{% else %}<span class="nb" id="nb" hidden></span>{% endif %}</a>
+    <span class="grp">MANAGE</span>
+    <a href="#shops" data-tab="shops" data-title="Shops" data-sub="{{ t.shops }} total · {{ t.online }} online"><i>🏪</i>Shops</a>
+    <a href="#new" data-tab="new" data-title="New shop" data-sub="Pudhu kadai serkka"><i>➕</i>New shop</a>
+    <a href="#daily" data-tab="daily" data-title="Daily orders" data-sub="Naal-wise kanakku"><i>📊</i>Daily</a>
+    <span class="grp">MONEY</span>
+    <a href="#coins" data-tab="coins" data-title="Super coins" data-sub="Shop coins &amp; cost"><i>🪙</i>Coins</a>
+    <a href="#featured" data-tab="featured" data-title="Featured shops" data-sub="Paid ad shops"><i>🌟</i>Featured</a>
+    <a href="#express" data-tab="express" data-title="Express" data-sub="Fee 0 = off"><i>⚡</i>Express</a>
+    <a href="#coupons" data-tab="coupons" data-title="Coupons" data-sub="Paid order-ku auto coupon / brand reward"><i>🎟️</i>Coupons</a>
+    <a href="#ads" data-tab="ads" data-title="Local ads" data-sub="Enga, entha area-la nu neenga mudivu pannunga"><i>📢</i>Ads</a>
+    <span class="grp">SYSTEM</span>
+    <a href="#storage" data-tab="storage" data-title="Storage" data-sub="Disk &amp; files"><i>💾</i>Storage</a>
+  </nav>
+</aside>
+
+<div class="main">
+  <header class="bar">
+    <div><h1 id="ptitle">Overview</h1><span class="mut" id="psub">Ippo irukkura nilamai</span></div>
+    <div class="acts"><a href="/super">↻ Refresh</a><a href="/super/logout">Logout</a></div>
+  </header>
+
+  {% if msg %}<div class="msg" role="status">{{ msg|safe }}</div>{% endif %}
+  <div class="fresh" id="fresh" role="status">🔔 Pudhu shop request vandhuruku. Tap pannunga</div>
+
+<!-- ================= OVERVIEW ================= -->
+<section class="pane" id="overview">
+  <div class="kpis">
+    <div class="k"><i class="ico c1">🏪</i><div><b>{{ t.shops }}</b><span>Shops ({{ t.active }} active)</span></div></div>
+    <div class="k"><i class="ico {{ 'c4' if t.online else 'c2' }}">📡</i><div><b class="{{ 'ok' if t.online else 'bad' }}">{{ t.online }}/{{ t.active }}</b><span>Agents online</span></div></div>
+    <div class="k"><i class="ico c2">🧾</i><div><b>{{ t.tn }}</b><span>Orders today</span></div></div>
+    <div class="k"><i class="ico c3">💰</i><div><b>&#8377;{{ '%.0f'|format(t.trev) }}</b><span>Order value today</span></div></div>
+    <div class="k"><i class="ico c5">⏳</i><div><b>{{ t.q }}</b><span>In queue now</span></div></div>
+    <div class="k"><i class="ico c4">📦</i><div><b>{{ t.total }}</b><span>Total orders</span></div></div>
+  </div>
+
+  {% set ns = namespace(items=[]) %}
+  {% if jreqs %}{% set ns.items = ns.items + [('📩 ' ~ (jreqs|length) ~ ' pudhu join request', 'requests')] %}{% endif %}
+  {% for s in shops %}
+    {% if s.status == 'active' and not s.online %}{% set ns.items = ns.items + [('📴 ' ~ s.name ~ ': agent offline', 'shops')] %}{% endif %}
+    {% if s.printer_problem %}{% set ns.items = ns.items + [('🖨️ ' ~ s.name ~ ': ' ~ s.printer_problem, 'shops')] %}{% endif %}
+    {% if s.coin_cost and s.coins < s.coin_cost %}{% set ns.items = ns.items + [('🪙 ' ~ s.name ~ ': coins kammi (' ~ s.coins ~ ')', 'coins')] %}{% endif %}
+  {% endfor %}
+  {% for s in shops %}{% if s.featured and s.fdays <= 3 %}{% set ns.items = ns.items + [('🌟 ' ~ s.name ~ ': Featured ' ~ s.fdays ~ ' naal-la mudiyum', 'featured')] %}{% endif %}{% endfor %}
+  {% if store.disk and store.free < store.disk * 0.1 %}{% set ns.items = ns.items + [('💾 Disk space kammi: ' ~ (store.free|size) ~ ' mattum meedham', 'storage')] %}{% endif %}
+
+  <div class="two">
+    <div class="card">
+      <div class="hd"><h2>⚠️ Gavanikka vendiyadhu</h2></div>
+      {% for text, tab in ns.items %}<a class="att" href="#{{ tab }}">{{ text }}</a>
+      {% else %}<div class="att good">✅ Ellaam nalla irukku. Edhuvum pending illa.</div>{% endfor %}
+    </div>
+    <div class="card">
+      <div class="hd"><h2>🏆 Innaikku top shops</h2><a href="#shops">Ellaa shops</a></div>
+      {% set topmax = ((shops|map(attribute='tn')|list|max) if shops else 1) or 1 %}
+      {% for s in (shops|sort(attribute='tn', reverse=true))[:5] %}
+      <div class="top1"><span><b>{{ s.name }}</b></span><span class="num">{{ s.tn }} <small>&middot; &#8377;{{ '%.0f'|format(s.trev) }}</small></span><span class="bar2"><i data-w="{{ (100 * s.tn / topmax)|round|int }}"></i></span></div>
+      {% else %}<div class="empty">Shops innum illa</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>⚡ Quick actions</h2></div>
+    <div class="quick">
+      <a href="#new"><i>➕</i>Pudhu shop</a>
+      <a href="#coins"><i>🪙</i>Coins add</a>
+      <a href="#coupons"><i>🎟️</i>Coupon create</a>
+      <a href="#ads"><i>📢</i>Pudhu ad</a>
+      <a href="#storage"><i>🧹</i>Files clean</a>
+      <a href="#daily"><i>📊</i>Daily report</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REQUESTS ================= -->
+<section class="pane" id="requests" hidden>
+  <div class="card">
+    <div class="hd"><h2>📩 Join requests{% if jreqs %}<span class="newtag">{{ jreqs|length }} NEW</span>{% endif %}</h2><a href="/super/requests">Ellaa requests</a></div>
+    {% for r in jreqs %}
+    <div class="rq">
+      <h3>{{ r.shop_name }} <span class="newtag">NEW</span></h3>
+      <div class="mut">{{ r.owner }} · {{ r.area }}{% if r.address %}, {{ r.address }}{% endif %}</div>
+      <div class="ln">
+        <a href="tel:+91{{ r.phone }}">📞 {{ r.phone }}</a>
+        <a href="https://wa.me/91{{ r.phone }}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <small>{% if r.printer %}{{ r.printer }}{% endif %}{% if r.daily %} · Dhinamum: {{ r.daily }}{% endif %} · {{ r.when }}</small>
+      {% if r.message %}<p>{{ r.message }}</p>{% endif %}
+      <details class="mk">
+        <summary>➕ Shop-a serkka</summary>
+        <form method="post" action="/super/new" class="nf" onsubmit="return confirm('Indha shop-a create pannava?')">
+          <input type="hidden" name="req_id" value="{{ r.id }}">
+          <input name="name" value="{{ r.shop_name }}" placeholder="Shop name" required>
+          <input name="slug" value="{{ r.slug }}" placeholder="slug" required pattern="[a-z0-9-]+">
+          <input name="phone" value="{{ r.phone }}" placeholder="Owner phone">
+          <input name="area" value="{{ r.area }}" placeholder="Area">
+          <input name="address" value="{{ r.address }}" placeholder="Street / address" class="full">
+          <input name="username" value="{{ r.slug }}" placeholder="Owner username" required pattern="[A-Za-z0-9_.-]+">
+          <input name="password" value="{{ r.pw }}" placeholder="Owner password (6+)" required minlength="6">
+          <button class="full">✓ Create shop &amp; request close</button>
+        </form>
+      </details>
+      <form method="post" action="/super/requests/{{ r.id }}"><input type="hidden" name="next" value="dash"><button class="g">Pesiyaachu ✓</button></form>
+    </div>
+    {% else %}
+    <div class="empty">Pudhu request illa. Vandhaa inga theriyum.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ================= SHOPS ================= -->
+<section class="pane" id="shops" hidden>
+  <div class="card">
+    <div class="hd"><h2>🏪 Shops</h2><input type="search" id="shopq" class="search" placeholder="🔍 Shop / area / slug thedu" aria-label="Shop search"></div>
+    <div class="cards" id="shoplist">
+    {% for s in shops %}
+    <article class="sc {{ '' if s.status == 'active' else 'off' }}" data-q="{{ (s.name ~ ' ' ~ (s.area or '') ~ ' ' ~ s.slug)|lower }}">
+      <div class="h">
+        <div style="min-width:0">
+          <h3>{{ s.name }}</h3>
+          <div class="ar">{{ s.area }}{% if s.area %} · {% endif %}<a href="/s/{{ s.slug }}/">/s/{{ s.slug }}</a></div>
+        </div>
+        <span class="pill {{ 'ok' if s.status == 'active' else 'bad' }}">{{ s.status }}</span>
+      </div>
+      <div class="f">
+        {% if s.featured %}<span class="pill wn">Featured (Ad)</span>{% endif %}
+        {% if s.best %}<span class="pill wn">🏆 Best seller</span>{% endif %}
+        <span class="mut">{% if s.nrating %}★ {{ s.rating }} ({{ s.nrating }}){% else %}Rating illa{% endif %}</span>
+        {% if s.online %}<span class="pill ok">Agent online</span>{% else %}<span class="pill bad">Agent offline</span>{% endif %}
+      </div>
+      {% if s.printer_problem %}<div class="pb">⚠️ {{ s.printer_problem }}</div>{% endif %}
+      <div class="stats">
+        <div><b>{{ s.tn }}</b><span>Today</span></div>
+        <div><b>&#8377;{{ '%.0f'|format(s.trev) }}</b><span>Value</span></div>
+        <div><b>{{ s.q }}</b><span>Queue</span></div>
+      </div>
+      <div class="own"><b>{{ s.username }}</b>{% if s.phone %} · {{ s.phone }}{% endif %}<br><small>Total orders: {{ s.total }}</small></div>
+      <details class="key"><summary>Agent key kaattu</summary><code>{{ s.agent_key }}</code></details>
+      <div class="acts2">
+        <form method="post" action="/super/toggle/{{ s.id }}"><button class="g" style="flex:1">{{ 'Suspend' if s.status == 'active' else 'Activate' }}</button></form>
+        <form method="post" action="/super/reset/{{ s.id }}"><input name="password" placeholder="New password" minlength="6" required aria-label="New password {{ s.name }}"><button class="g">Set</button></form>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty">Shops innum illa</div>
+    {% endfor %}
+    </div>
+    <div class="empty" id="shopnone" hidden style="margin-top:12px">Edhuvum kedaikkala</div>
+  </div>
+</section>
+
+<!-- ================= NEW SHOP ================= -->
+<section class="pane" id="new" hidden>
+  <div class="card">
+    <div class="hd"><h2>➕ New shop</h2><span class="mut">Pudhu kadai serkka</span></div>
+    <form method="post" action="/super/new" class="nf">
+      <input name="name" placeholder="Shop name" required>
+      <input name="slug" placeholder="slug (sakthi-xerox)" required pattern="[a-z0-9-]+">
+      <input name="phone" placeholder="Owner phone">
+      <input name="area" placeholder="Area (ex: T Nagar)">
+      <input name="address" placeholder="Street / address" class="full">
+      <input name="username" placeholder="Owner username" required pattern="[A-Za-z0-9_.-]+">
+      <input name="password" placeholder="Owner password (6+)" required minlength="6">
+      <button class="full">+ Create shop</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= DAILY ================= -->
+<section class="pane" id="daily" hidden>
+  {% set mx = ((daily|map(attribute='up')|list|max) if daily else 1) or 1 %}
+  <div class="card">
+    <div class="hd"><h2>📊 Daily orders</h2>
+      <form method="get" action="/super" class="f">
+        <select name="shop" onchange="this.form.submit()" aria-label="Shop"><option value="0">Ellaa shops</option>{% for s in shops %}<option value="{{ s.id }}" {% if s.id == sid %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+        <select name="days" onchange="this.form.submit()" aria-label="Naal">{% for d in (7, 30, 90) %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>Kadaisi {{ d }} naal</option>{% endfor %}</select>
+        <noscript><button>Paaru</button></noscript>
+      </form>
+    </div>
+    <div class="scroll tall"><table>
+      <tr><th>Date</th><th>Uploads</th><th>Prints</th><th>Pending</th><th>Cancel / Fail</th></tr>
+      {% for d in daily %}<tr>
+        <td>{{ d.d }}</td>
+        <td><b>{{ d.up }}</b><span class="bar"><i data-w="{{ (100 * d.up / mx)|round|int }}"></i></span></td>
+        <td><b>{{ d.pr }}</b>{% if d.pr %} <small>({{ d.pg }} pages)</small>{% endif %}</td>
+        <td>{{ d.wait }}</td>
+        <td>{% if d.bad %}<span class="pill bad">{{ d.bad }}</span>{% else %}{{ d.bad }}{% endif %}</td>
+      </tr>{% endfor %}
+      <tr class="sum"><td>Motham</td><td>{{ daily|sum(attribute='up') }}</td><td>{{ daily|sum(attribute='pr') }} <small>({{ daily|sum(attribute='pg') }} pages)</small></td><td>{{ daily|sum(attribute='wait') }}</td><td>{{ daily|sum(attribute='bad') }}</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ================= COINS ================= -->
+<section class="pane" id="coins" hidden>
+  <div class="card">
+    <div class="hd"><h2>🪙 Super coins</h2><a href="/super/coins">History paaru</a></div>
+    <div class="scroll"><table>
+      <tr><th>Shop</th><th>Balance</th><th>Coins add (kuraikka -) &middot; 1 file-ku (0 = off)</th></tr>
+      {% for s in shops %}<tr>
+        <td><b>{{ s.name }}</b></td>
+        <td><span class="pill {{ 'wn' if not s.coin_cost else ('bad' if s.coins < s.coin_cost else 'ok') }}">{{ s.coins }}{% if not s.coin_cost %} (off){% endif %}</span></td>
+        <td><form method="post" action="/super/coins/{{ s.id }}" class="f" style="flex-wrap:nowrap">
+          <input type="hidden" name="back" value="dash">
+          <input type="number" name="add" placeholder="Add" style="width:100px" aria-label="Coins add {{ s.name }}">
+          <input type="number" name="cost" min="0" max="1000" value="{{ s.coin_cost or 0 }}" style="width:80px" aria-label="1 file-ku coins {{ s.name }}">
+          <button>Save</button></form></td>
+      </tr>{% endfor %}
+    </table></div>
+  </div>
+</section>
+
+<!-- ================= FEATURED ================= -->
+<section class="pane" id="featured" hidden>
+  <div class="kpis">
+    <div class="k"><i class="ico c3">🌟</i><div><b>{{ shops|selectattr('featured')|list|length }}</b><span>Ippo Featured</span></div></div>
+    <div class="k"><i class="ico c4">💰</i><div><b>&#8377;{{ '%.0f'|format(ftotal) }}</b><span>Motham vaanginadhu</span></div></div>
+    <div class="k"><i class="ico c1">🏷️</i><div><b>&#8377;{{ '%g'|format(fprice) }}</b><span>30 naal vilai</span></div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>🌟 Featured (Ad) shops</h2><span class="mut">Kaasu vandha apram add pannunga</span></div>
+    <div class="cards">
+      {% for s in shops if s.status == 'active' %}
+      <article class="cc {{ '' if s.featured else 'off' }}">
+        <div class="h"><h3>{{ s.name }}</h3>
+          <span class="pill {{ 'ok' if s.featured else 'wn' }}">{{ (s.fdays ~ ' naal meedham') if s.featured else 'Off' }}</span></div>
+        {% if s.featured %}<div class="meta">{{ s.featured_until }} varai</div>{% endif %}
+        <form method="post" action="/super/featured/{{ s.id }}" class="f">
+          <input type="hidden" name="back" value="dash">
+          <label class="lbl">Naal<br><input type="number" name="days" min="1" max="365" value="30" required style="width:90px"></label>
+          <label class="lbl">Vaangina &#8377;<br><input type="number" name="amount" min="0" step="any" value="{{ '%g'|format(fprice) }}" required style="width:110px"></label>
+          <button>{{ 'Neettu' if s.featured else 'Add' }}</button>
+        </form>
+        {% if s.featured %}
+        <form method="post" action="/super/featured/{{ s.id }}" onsubmit="return confirm('Featured-a niruthanuma?')">
+          <input type="hidden" name="back" value="dash"><input type="hidden" name="stop" value="1"><button class="g">Niruthu</button></form>
+        {% endif %}
+      </article>
+      {% else %}<div class="empty">Shops innum illa</div>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>🧾 Payment history</h2></div>
+    {% if flog %}
+    <div class="scroll tall"><table>
+      <tr><th>Date</th><th>Shop</th><th>Naal</th><th>Amount</th><th>Varai</th></tr>
+      {% for r in flog %}<tr><td>{{ r.when }}</td><td>{{ r.name }}</td><td>{{ r.days }}</td><td>&#8377;{{ '%g'|format(r.amount) }}</td><td>{{ r.until }}</td></tr>{% endfor %}
+    </table></div>
+    {% else %}<div class="empty">Innum payment illa</div>{% endif %}
+  </div>
+</section>
+
+<!-- ================= EXPRESS ================= -->
+<section class="pane" id="express" hidden>
+  <div class="kpis">
+    <div class="k"><i class="ico c3">⚡</i><div><b>&#8377;{{ '%.2f'|format(ext.today) }}</b><span>Innaikku ({{ ext.today_n }} orders)</span></div></div>
+    <div class="k"><i class="ico c2">📅</i><div><b>&#8377;{{ '%.2f'|format(ext.month) }}</b><span>Indha maasam &middot; Paid &#8377;{{ '%.2f'|format(ext.month_paid) }}</span></div></div>
+    <div class="k"><i class="ico c1">🗓️</i><div><b>&#8377;{{ '%.2f'|format(ext.last) }}</b><span>Pona maasam &middot; Paid &#8377;{{ '%.2f'|format(ext.last_paid) }}</span></div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>⚡ Shop-ku thani fee</h2><span class="mut">Fee 0 = off</span></div>
+    <div class="scroll"><table>
+      <tr><th>Shop</th><th>Express fee</th><th>Innaikku</th><th>Indha maasam</th><th>Pona maasam</th></tr>
+      {% for s in shops %}{% set e = ex[s.id] %}<tr>
+        <td><b>{{ s.name }}</b></td>
+        <td><form method="post" action="/super/express" class="f"><input type="hidden" name="shop" value="{{ s.id }}">&#8377; <input type="number" name="fee" step="any" min="0" max="1000" value="{{ '%g'|format(s.express_fee or 0) }}" required style="width:90px" aria-label="Express fee {{ s.name }}"><button class="g">Set</button></form></td>
+        <td>&#8377;{{ '%.2f'|format(e.today) }} <small>({{ e.today_n }})</small></td>
+        <td>&#8377;{{ '%.2f'|format(e.month) }}<br><small>Paid &#8377;{{ '%.2f'|format(e.month_paid) }}</small></td>
+        <td>&#8377;{{ '%.2f'|format(e.last) }}<br><small>Paid &#8377;{{ '%.2f'|format(e.last_paid) }}</small></td>
+      </tr>{% endfor %}
+    </table></div>
+    <form method="post" action="/super/express" class="f row" onsubmit="return confirm('Ellaa shops-kum indha express fee set pannava?')">
+      <input type="hidden" name="shop" value="0"><input type="number" name="fee" step="any" min="0" max="1000" placeholder="Fee &#8377;" required style="width:120px" aria-label="Ellaa shops fee">
+      <button>Ellaa shops-kum set</button><span class="mut">Oru thadavaiyila ella shops-kum</span></form>
+  </div>
+</section>
+
+<!-- ================= COUPONS ================= -->
+<section class="pane" id="coupons" hidden>
+  {% set c_issued = coupons|sum(attribute='issued') %}
+  {% set c_used = coupons|sum(attribute='used') %}
+  {% set c_active = coupons|selectattr('active')|list|length %}
+  <div class="kpis">
+    <div class="k"><i class="ico c1">🎟️</i><div><b>{{ c_active }}/{{ coupons|length }}</b><span>Active coupons</span></div></div>
+    <div class="k"><i class="ico c2">📤</i><div><b>{{ c_issued }}</b><span>Codes kuduthadhu</span></div></div>
+    <div class="k"><i class="ico c3">✅</i><div><b>{{ c_used }}</b><span>Use aanadhu (own discount){% if c_issued %} ({{ (100 * c_used / c_issued)|round|int }}%){% endif %}</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>🎟️ Coupon list</h2></div>
+    {% if coupons %}
+    <div class="cards">
+      {% for k in coupons %}
+      <article class="cc {{ 'brandc' if k.kind == 'brand' else '' }} {{ '' if k.active else 'off' }}">
+        <div class="h">
+          <div style="min-width:0">
+            <h3>{{ k.name }}</h3>
+            <div class="meta">{{ k.shop_name }}</div>
+          </div>
+          <span class="pill {{ 'ok' if k.active else 'bad' }}">{{ 'Active' if k.active else 'Off' }}</span>
+        </div>
+        <div class="off-big">{% if k.kind == 'brand' %}🎁 {{ k.brand }}{% elif k.kind == 'percent' %}{{ '%g'|format(k.value) }}% off{% else %}&#8377;{{ '%g'|format(k.value) }} off{% endif %}</div>
+        <div class="meta">
+          {% if k.kind == 'brand' %}
+            {{ k.details }}{% if k.details %} &middot; {% endif %}
+            {% if k.shared_code %}Ore code: <b>{{ k.shared_code }}</b>{% else %}Codes meedham: <b>{{ k.left_codes }}/{{ k.total_codes }}</b>{% endif %}
+          {% elif k.min_amount %}Min order &#8377;{{ '%g'|format(k.min_amount) }}{% else %}Minimum illa{% endif %}
+          &middot; {{ k.valid_days }} naal valid
+        </div>
+        <div class="stats {{ 'c1' if k.kind == 'brand' else 'c2' }}">
+          <div><b>{{ k.issued }}</b><span>Kuduthadhu</span></div>
+          {% if k.kind != 'brand' %}<div><b>{{ k.used }}</b><span>Use aanadhu</span></div>{% endif %}
+        </div>
+        <div class="acts2">
+          <form method="post" action="/super/coupon/toggle/{{ k.id }}"><button class="g">{{ 'Off pannu' if k.active else 'On pannu' }}</button></form>
+          <form method="post" action="/super/coupon/delete/{{ k.id }}" onsubmit="return confirm('Indha coupon-a delete pannava? Customers-ku already code kuduthirundha delete aagaadhu (Off mattum pannalam).')"><button class="g" style="color:var(--er)">Delete</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="mut" style="margin:10px 2px 0">Off pannina pudhu codes kudukkaadhu; munnadiye kuduthadhu use pannalam. Order paid aana udane active coupons-la irundhu random-a onnu kudukkapadum (brand codes mudinja coupon skip aagum).</p>
+    {% else %}
+    <div class="empty">Coupon edhuvum illa. Keezha pudhusa create pannunga 👇</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>➕ Pudhu coupon</h2></div>
+    <form method="post" action="/super/coupon/new" class="nf" id="cpform">
+      <div class="full"><label class="lbl" for="cp-name">Coupon peru</label><input id="cp-name" name="name" placeholder="Ex: Diwali offer / GPay Rs50 cashback" maxlength="40" required></div>
+      <div class="full"><label class="lbl" for="cp-kind">Type</label>
+        <select id="cp-kind" name="kind">
+          <option value="brand">Brand coupon (GPay, Swiggy...)</option>
+          <option value="percent">Own discount - Percent (%)</option>
+          <option value="flat">Own discount - Flat (&#8377;)</option>
+        </select></div>
+
+      <div class="full nf flat" id="brand-f">
+        <div><label class="lbl" for="cp-brand">Brand peru</label><input id="cp-brand" name="brand" placeholder="Ex: GPay" maxlength="40"></div>
+        <div><label class="lbl" for="cp-link">Link (optional)</label><input id="cp-link" name="link" placeholder="https://..." maxlength="200"></div>
+        <div class="full"><label class="lbl" for="cp-det">Offer details</label><input id="cp-det" name="details" placeholder="Ex: Rs50 cashback, min Rs200 payment" maxlength="150"></div>
+        <div class="full"><label class="lbl" for="cp-shared">Ellaarukkum ore code (optional)</label><input id="cp-shared" name="shared_code" placeholder="Ex: GPAY50" maxlength="60"></div>
+        <div class="full"><label class="lbl" for="cp-codes">Illana: unique codes (oru line-ku oru code)</label><textarea id="cp-codes" name="codes" rows="4" placeholder="CODE1&#10;CODE2&#10;CODE3"></textarea></div>
+      </div>
+
+      <div id="disc-f" class="full nf flat" hidden>
+        <div><label class="lbl" for="cp-val">Value</label><input id="cp-val" type="number" name="value" step="any" min="1" placeholder="Ex: 10"></div>
+        <div><label class="lbl" for="cp-min">Minimum order &#8377; (0 = illa)</label><input id="cp-min" type="number" name="min_amount" step="any" min="0" value="0"></div>
+      </div>
+
+      <div><label class="lbl" for="cp-days">Evlo naal valid</label><input id="cp-days" type="number" name="valid_days" min="1" max="365" value="30" required></div>
+      <div><label class="lbl" for="cp-shop">Edhu shop-ku</label>
+        <select id="cp-shop" name="shop"><option value="0">Ellaa shops</option>{% for s in shops %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+      <button class="full">+ Coupon create</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= ADS ================= -->
+<section class="pane" id="ads" hidden>
+  <div class="card">
+    <div class="hd"><h2>📢 Local ads</h2><span class="mut">Enga, entha area-la nu neenga mudivu pannunga</span></div>
+    <datalist id="area-list">{% for ar in areas %}<option value="{{ ar }}">{% endfor %}</datalist>
+    <div class="adc addnew">
+      <details class="mk"><summary>➕ Pudhu ad</summary>{{ adform(none, places) }}</details>
+    </div>
+    {% for a in ads %}
+    <div class="adc {{ '' if a.state == 'live' else 'off' }}">
+      <div class="h">
+        <div style="min-width:0"><h3>{{ a.title }}</h3>{% if a.text %}<div class="mut">{{ a.text }}</div>{% endif %}</div>
+        <span class="pill {{ 'ok' if a.state == 'live' else 'bad' }}">{{ a.state }}</span>
+      </div>
+      {% if a.image %}<img class="adimg" src="/ad/{{ a.id }}/img" alt="">{% endif %}
+      <div class="meta">📍 {{ a.areas or 'Ellaa areas' }}<br>🧩 {% for p in a.place_list %}{{ place_names.get(p, p) }}{% if not loop.last %}, {% endif %}{% endfor %}{% if a.starts or a.ends %}<br>🗓️ {{ a.starts or '...' }} &rarr; {{ a.ends or '...' }}{% endif %}</div>
+      <div class="st3"><div><b>{{ a.views }}</b>Views</div><div><b>{{ a.clicks }}</b>Clicks</div><div><b>{{ '%.1f'|format(a.ctr) }}%</b>CTR</div></div>
+      <div class="f">
+        <details class="mk" style="flex-basis:100%"><summary>✏️ Edit</summary>{{ adform(a, places) }}</details>
+        <form method="post" action="/super/ads/{{ a.id }}/toggle"><button class="g">{{ 'Off pannu' if a.active else 'On pannu' }}</button></form>
+        <form method="post" action="/super/ads/{{ a.id }}/delete" onsubmit="return confirm('Indha ad-a delete pannava? Views/clicks count-um poidum.')"><button class="g" style="color:var(--er)">🗑️ Delete</button></form>
+      </div>
+    </div>
+    {% else %}
+    <p class="mut" style="margin:6px 0 0">Ad innum illa. Mela "Pudhu ad" press pannunga.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ================= STORAGE ================= -->
+<section class="pane" id="storage" hidden>
+  <div class="kpis">
+    <div class="k"><i class="ico c1">🗂️</i><div><b>{{ store.total|size }}</b><span>Upload files ({{ store.files }})</span></div></div>
+    <div class="k"><i class="ico c2">🛢️</i><div><b>{{ store.db|size }}</b><span>Database ({{ store.records }} order records)</span></div></div>
+    <div class="k"><i class="ico {{ 'c2' if store.free < store.disk * 0.1 else 'c4' }}">💽</i><div><b class="{{ 'bad' if store.free < store.disk * 0.1 else 'ok' }}">{{ store.free|size }}</b><span>Disk free ({{ store.disk|size }}-la)</span></div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>💾 Storage</h2><span class="mut">Disk &amp; files</span></div>
+    {% if store.disk %}
+    <div class="disk {{ 'low' if store.free < store.disk * 0.1 else '' }}">
+      <div class="t"><span>Disk use aagiduchu</span><span>{{ (100 * (store.disk - store.free) / store.disk)|round|int }}%</span></div>
+      <div class="b"><i data-w="{{ (100 * (store.disk - store.free) / store.disk)|round|int }}"></i></div>
+    </div>
+    {% endif %}
+    <div class="chips">
+      <span class="chip">Print aaga vendiya: <b>{{ store.pending.n }}</b> ({{ store.pending.size|size }})</span>
+      <span class="chip">Thevai illaadha: <b>{{ store.junk.n }}</b> ({{ store.junk.size|size }})</span>
+      {% if store.fresh.n %}<span class="chip">Ippo upload aagudhu: <b>{{ store.fresh.n }}</b> ({{ store.fresh.size|size }})</span>{% endif %}
+    </div>
+
+    <form method="post" action="/super/clean" class="f row" onsubmit="return confirm('Thevai illaadha files-a delete pannava?')">
+      <input type="hidden" name="mode" value="done">
+      <button {% if not store.junk.n %}disabled{% endif %}>🧹 Thevai illaadha files delete</button>
+      <span class="mut">Safe: pending orders-a thodaadhu</span></form>
+
+    <div class="danger">
+      <h3>⚠️ DANGER ZONE</h3>
+      <form method="post" action="/super/clean" class="f row" onsubmit="return confirm('Print aagaadha orders ellam CANCEL aagum (paid-na Failed). Thirumba edukka mudiyaadhu. Delete pannava?')">
+        <input type="hidden" name="mode" value="all">
+        <input name="confirm" placeholder="DELETE nu type pannunga" required autocomplete="off">
+        <button class="del">Ellaa files-um delete</button>
+        <span class="mut">Print aagittu irukkuradhu thavira</span></form>
+
+      <form method="post" action="/super/purge" class="f row" onsubmit="return confirm('Pazhaya order records nirandharama azhiyum; andha naal sales kanakkum poidum. Delete pannava?')">
+        <select name="days" aria-label="Evlo pazhasu"><option value="365">1 varusham-ku munnadi</option><option value="180">180 naal-ku munnadi</option><option value="90">90 naal-ku munnadi</option><option value="30">30 naal-ku munnadi</option></select>
+        <input name="confirm" placeholder="DELETE nu type pannunga" required autocomplete="off">
+        <button class="del">Pazhaya order records delete</button></form>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+// ---- bars: width JS-la set pannurom (CSS-kulla Jinja illa) ----
+[].forEach.call(document.querySelectorAll('[data-w]'),function(e){e.style.width=(+e.getAttribute('data-w')||0)+'%'});
+
+// ---- tabs (dashboard pages) ----
+(function(){
+  var panes=[].slice.call(document.querySelectorAll('.pane')),
+      links=[].slice.call(document.querySelectorAll('#nav a')),
+      menu=document.getElementById('nav'),
+      ids=panes.map(function(p){return p.id});
+  function show(id,keepScroll){
+    if(ids.indexOf(id)<0)id='overview';
+    panes.forEach(function(p){p.hidden=p.id!==id});
+    links.forEach(function(a){
+      var on=a.getAttribute('data-tab')===id; a.classList.toggle('on',on);
+      if(on){
+        document.getElementById('ptitle').textContent=a.getAttribute('data-title');
+        document.getElementById('psub').innerHTML=a.getAttribute('data-sub')||'';
+        document.title=a.getAttribute('data-title')+' · Super admin';
+        menu.scrollLeft=a.offsetLeft-24;
+      }
+    });
+    if(!keepScroll)window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+  var start=location.hash.slice(1);
+  if(!start&&/[?&](days|shop)=/.test(location.search))start='daily';
+  show(start||'overview',true);
+})();
+
+// ---- shop search ----
+(function(){
+  var q=document.getElementById('shopq'); if(!q)return;
+  q.addEventListener('input',function(){
+    var v=q.value.trim().toLowerCase(), n=0;
+    [].forEach.call(document.querySelectorAll('#shoplist .sc'),function(c){
+      var ok=!v||c.getAttribute('data-q').indexOf(v)>=0; c.hidden=!ok; if(ok)n++;
+    });
+    document.getElementById('shopnone').hidden=n>0;
+  });
+})();
+
+// ---- pudhu join request: 30 sec-ku oru thadava check (page reload illa) ----
+(function(){
+  var shown=document.querySelectorAll('#requests .rq').length;
+  var fr=document.getElementById('fresh');
+  fr.onclick=function(){location.hash='requests';location.reload()};
+  function tick(){
+    if(document.hidden)return;
+    fetch('/super/requests/count',{credentials:'same-origin',cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(d){
+        if(!d)return;
+        var nb=document.getElementById('nb');
+        nb.textContent=d.pending; nb.hidden=!d.pending;
+        if(d.pending>shown)fr.style.display='block';
+      }).catch(function(){});
+  }
+  setInterval(tick,30000);
+  document.addEventListener('visibilitychange',tick);
+})();
+
+// ---- coupon form: brand / own discount fields maaruvadhu ----
+(function(){
+  var k=document.getElementById('cp-kind'); if(!k)return;
+  function sw(){
+    var b=k.value==='brand';
+    document.getElementById('brand-f').hidden=!b;
+    document.getElementById('disc-f').hidden=b;
+    document.getElementById('cp-brand').required=b;
+    document.getElementById('cp-val').required=!b;
+    document.getElementById('cp-val').disabled=b;
+    document.getElementById('cp-min').disabled=b;
+  }
+  k.addEventListener('change',sw); sw();
+})();
+</script>
+</body></html>

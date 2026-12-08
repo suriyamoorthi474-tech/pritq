@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e26">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c8ff3d'/%3E%3Ccircle cx='21' cy='21' r='9' fill='none' stroke='%2312143a' stroke-width='5'/%3E%3Cpath d='M30 12v25h8' fill='none' stroke='%2312143a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Admin Login - printq</title>
+<style>
+:root{--bg:#0b0e26;--panel:#151a3d;--panel2:#1b2150;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;--ink:#12143a;--red:#ff5d6c;
+  --grad:linear-gradient(135deg,#e2ff6e,#b6f53a 55%,#8fe84a)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);
+  background:radial-gradient(800px 480px at 90% -8%,#3b40aa88,transparent 62%),radial-gradient(600px 480px at -12% 80%,#7a2fb844,transparent 62%),var(--bg)}
+.box{width:100%;max-width:380px;animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px}
+.logo svg{width:42px;height:42px}
+.logo span{font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.logo i{font-style:normal;color:var(--lime)}
+form{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:26px 22px;box-shadow:0 24px 60px #0007}
+h1{font-size:22px;font-weight:800}
+.sub{color:var(--dim);font-size:14px;margin:4px 0 18px}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink);background:var(--grad);border-radius:99px;padding:4px 11px;margin-bottom:12px}
+.err{display:flex;gap:8px;background:#ff5d6c22;border:1px solid var(--red);color:#ffb3bb;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:14px}
+.err::before{content:"\26A0"}
+.pw{position:relative}
+input{width:100%;font:16px system-ui;color:var(--txt);background:#0f1332;border:1px solid var(--line);border-radius:14px;padding:14px 64px 14px 14px;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:#9aa1cf99}
+input:focus{outline:0;border-color:var(--lime);box-shadow:0 0 0 3px #c8ff3d33}
+.show{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);font:700 13px system-ui;padding:8px 10px;border-radius:10px;cursor:pointer;width:auto;margin:0}
+.show:hover{color:var(--txt)}
+.go{display:block;width:100%;margin-top:14px;background:var(--grad);color:var(--ink);font:900 16px system-ui;border:2px solid var(--ink);border-radius:14px;padding:15px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:.12s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go:focus-visible,.show:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.back{display:block;text-align:center;margin-top:18px;color:var(--dim);font-size:13px;font-weight:700;text-decoration:none}
+.back:hover{color:var(--txt)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo" aria-label="printq">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>print<i>q</i></span>
+  </div>
+  <form method="post" action="/admin/login">
+    <span class="badge">ADMIN</span>
+    <h1>Admin Login</h1>
+    <p class="sub">Password kudutthu ulla pogalam.</p>
+    {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+    <div class="pw">
+      <input type="password" id="pw" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
+      <button type="button" class="show" id="show" aria-label="Show password">Show</button>
+    </div>
+    <button class="go" type="submit">Login</button>
+  </form>
+  <a class="back" href="/">&larr; Home-ku thirumbu</a>
+</div>
+<script>
+const pw=document.getElementById("pw"),sh=document.getElementById("show");
+sh.onclick=()=>{const t=pw.type==="password";pw.type=t?"text":"password";sh.textContent=t?"Hide":"Show";sh.setAttribute("aria-label",t?"Hide password":"Show password")};
+</script>
+</body>
+</html>

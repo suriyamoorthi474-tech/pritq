@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ shop.name }} - Admin</title>
+<style>
+:root{--bg:#0b0e26;--panel:#151a3d;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;--ink:#12143a;--red:#ff5d6c;--amber:#ffb53d;--blue:#5db2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:40px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 14px}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 0}
+h1{font-size:22px;overflow-wrap:anywhere}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-block;cursor:pointer;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.btn.main{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.on{border-color:var(--lime);color:var(--lime)}
+.bar{border-radius:12px;padding:11px 14px;margin-bottom:8px;font-weight:800;background:var(--red);color:#fff}
+.bar.info{background:var(--amber);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--dim);font-size:12px}
+.stat b{font-size:23px}
+.ring{width:52px;height:52px;border-radius:50%;float:right;-webkit-mask:radial-gradient(circle,#0000 52%,#000 54%);mask:radial-gradient(circle,#0000 52%,#000 54%)}
+.search{display:flex;gap:6px;margin-bottom:12px}
+.field,.search input,form.grid input,form.grid select,.edit input,.edit select{background:#0f1332;border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+.search input{flex:1}
+.board{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:10px}
+.col>h2{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.order{background:#fff;color:var(--ink);border-radius:12px;padding:11px;margin-bottom:9px;overflow-wrap:anywhere}
+.order.fail{outline:3px solid var(--red)}
+.order.express{outline:3px solid var(--amber)}
+.order.off{opacity:.6}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.token{font:900 22px ui-monospace,Consolas,monospace;letter-spacing:.05em}
+.price{font-weight:900;font-size:18px}
+.meta{font-size:13px;color:#575e82}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin:3px 3px 0 0;background:#e6e9f7}
+.tag.paid{background:var(--lime)}
+.tag.red{background:var(--red);color:#fff}
+.tag.amber{background:var(--amber)}
+.note{background:#fff3d6;border-radius:8px;padding:6px 8px;font-size:13px;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts form{display:contents}
+.order .btn{background:#eef0fb;border-color:#d5daee;color:var(--ink)}
+.order .btn.main{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+.order .btn.red{background:#fff;border-color:var(--red);color:#c2172b}
+.edit{margin-top:8px;font-size:13px}
+.edit input,.edit select{background:#fff;border-color:#d5daee;padding:5px}
+.edit input{width:70px}
+.edit p{margin-top:6px}
+summary{cursor:pointer;font-weight:800}
+.empty{color:var(--dim);text-align:center;padding:18px;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+form.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:12px;align-items:end}
+form.grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);font-size:14px}
+.counter{position:fixed;inset:0;z-index:9;background:var(--bg);padding:24px;overflow:auto;text-align:center}
+.counter div{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:24px}
+.counter span{background:var(--lime);color:var(--ink);border-radius:18px;padding:18px 30px;font:900 clamp(36px,7vw,80px) ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body data-q="{{ q }}">
+<div class="wrap">
+  <header>
+    <h1>{{ shop.name }}</h1>
+    <div class="tools">
+      <form method="post" action="{{ base }}/admin/toggle">
+        <button class="btn {{ 'main' if shop.shop_open else 'red' }}">{{ 'Shop OPEN (close panna)' if shop.shop_open else 'Shop CLOSED (open panna)' }}</button>
+      </form>
+      <button class="btn" id="sound" type="button">Voice alert: OFF</button>
+      <button class="btn" id="counterBtn" type="button">Counter screen</button>
+      <a class="btn" href="{{ base }}/admin/qr" target="_blank">QR poster</a>
+      <a class="btn" href="{{ base }}/admin/logout">Logout</a>
+    </div>
+  </header>
+
+  {% if msg %}<div class="bar info" role="status">{{ msg }}</div>{% endif %}
+
+<div id="live">
+  {% if problem %}<div class="bar" role="alert">PRINTER PROBLEM: {{ problem }}</div>{% endif %}
+  {% if not agent_online %}<div class="bar" role="alert">Print agent OFFLINE. Shop PC-la agent odudha nu paarunga.</div>{% endif %}
+  {% if shop.coin_cost and (shop.coins or 0) < shop.coin_cost * 10 %}<div class="bar info">Coins kammiya irukku: {{ shop.coins }}. Recharge pannunga.</div>{% endif %}
+
+  {% set paid_total = money.cash + money.upi %}
+  {% set all_total = paid_total + due %}
+  {% set a = (money.cash / all_total * 100) if all_total else 0 %}
+  {% set b = (paid_total / all_total * 100) if all_total else 0 %}
+  <div class="stats">
+    <div class="stat"><small>Innaikku orders</small><b>{{ today.n }}</b><small>{{ today.pg }} pages, &#8377;{{ '%g' % today.rev|round(2) }}</small></div>
+    <div class="stat"><span class="ring" style="background:conic-gradient(var(--lime) 0 {{ a }}%,var(--blue) 0 {{ b }}%,var(--amber) 0 {{ 100 if all_total else 0 }}%,var(--line) 0)"></span>
+      <small style="color:var(--lime)">Cash</small><b>&#8377;{{ '%g' % money.cash|round(2) }}</b></div>
+    <div class="stat"><small style="color:var(--blue)">UPI</small><b>&#8377;{{ '%g' % money.upi|round(2) }}</b></div>
+    <div class="stat"><small style="color:var(--amber)">Baaki (due)</small><b>&#8377;{{ '%g' % due|round(2) }}</b></div>
+    <div class="stat"><small>Kudukka vendiyadhu</small><b>{{ pending }}</b></div>
+    <div class="stat"><small style="color:var(--amber)">Customer rating</small><b>{% if rating[1] %}&#9733; {{ rating[0] }}{% else %}-{% endif %}</b><small>{{ rating[1] }} ratings{% if best %} &middot; &#127942; BEST SELLER{% endif %}</small></div>
+    {% if shop.coin_cost %}<div class="stat"><small>Coins</small><b>{{ shop.coins }}</b><small>{{ shop.coin_cost }} / file</small></div>{% endif %}
+  </div>
+
+  {% macro act(r, name, label, cls='', ask='') %}
+    <form method="post" action="{{ base }}/admin/order/{{ r.id }}/{{ name }}" {% if ask %}data-ask="{{ ask }}"{% endif %}>
+      <input type="hidden" name="q" value="{{ q }}"><button class="btn {{ cls }}">{{ label }}</button>
+    </form>
+  {% endmacro %}
+
+  {% macro card(r) %}
+    {% set walkin = r.filename == 'Walk-in xerox' %}
+    <article class="order {{ 'fail' if r.status == 'failed' }} {{ 'express' if r.priority and r.status in ('waiting','queued') }} {{ 'off' if r.status == 'cancelled' }}" data-id="{{ r.id }}" data-token="{{ r.token }}" data-walkin="{{ 1 if walkin else 0 }}">
+      <div class="top"><span class="token">{{ r.token }}</span><span class="price">&#8377;{{ '%g' % r.price }}</span></div>
+      <div class="meta">{{ r.filename }}</div>
+      <div class="meta">{{ r.pages }} pg &middot; {{ {'bw':'B&W','color':'Colour','mixed':'Mixed'}.get(r.color, r.color) }} &middot; {{ 'Double' if r.sides == 'double' else 'Single' }} &middot; x{{ r.copies }} &middot; <time data-utc="{{ r.created }}"></time></div>
+      <div>
+        {% if r.paid %}<span class="tag paid">PAID {{ r.pay_mode|upper }}</span>{% elif r.status != 'cancelled' %}<span class="tag amber">NOT PAID</span>{% endif %}
+        {% if r.priority %}<span class="tag amber">EXPRESS</span>{% endif %}
+        {% if r.place %}<span class="tag">{{ 'Kadaila' if r.place == 'shop' else 'Veliya' }}</span>{% endif %}
+        {% if r.status in ('failed','cancelled','printing','queued','delivered') %}<span class="tag {{ 'red' if r.status == 'failed' }}">{{ r.status|upper }}</span>{% endif %}
+      </div>
+      {% if r.note %}<div class="note">{{ r.note }}</div>{% endif %}
+      {% if r.warn %}<div class="note">&#9888; {{ r.warn }}</div>{% endif %}
+      <div class="acts">
+        {% if r.status == 'waiting' %}{{ act(r, 'print', 'Print', 'main') }}{% endif %}
+        {% if r.status == 'failed' %}{{ act(r, 'retry', 'Retry', 'main') }}{% endif %}
+        {% if r.status == 'ready' %}{{ act(r, 'deliver', 'Kuduthaachu', 'main') }}{% endif %}
+        {% if r.stored and r.status in ('waiting','queued','printing','failed') %}<a class="btn" href="{{ base }}/admin/file/{{ r.id }}" target="_blank">File paarkka</a>{% endif %}
+        {% if r.status != 'cancelled' and not r.paid %}{{ act(r, 'paid_cash', 'Cash') }}{{ act(r, 'paid_upi', 'UPI') }}{% endif %}
+        {% if r.paid %}{{ act(r, 'unpaid', 'Paid undo', '', 'Paid-a undo pannanuma?') }}{% endif %}
+        {% if r.status in ('waiting','queued','printing','failed') %}{{ act(r, 'markdone', 'Print mudinjidhu', '', r.token ~ ': print mudinjidhu nu mark pannanuma? File delete aagidum.') }}{% endif %}
+        {% if r.status == 'delivered' and not walkin %}{{ act(r, 'undeliver', 'Thirumba Ready') }}{% endif %}
+        {% if not r.paid and (r.status in ('waiting','queued','failed') or (walkin and r.status == 'delivered')) %}{{ act(r, 'cancel', 'Cancel', 'red', r.token ~ ' cancel pannanuma?') }}{% endif %}
+      </div>
+      {% if r.status == 'waiting' and not r.paid %}
+        {% set items = r.specs|specs %}
+        <details class="edit"><summary>Edit (colour / side / copies)</summary>
+          <form method="post" action="{{ base }}/admin/edit/{{ r.id }}">
+            <input type="hidden" name="q" value="{{ q }}">
+            {% if items|length > 1 %}
+              {% for x in items %}
+                <p>{{ x.name }}<br>
+                  <select name="fcolor"><option value="bw">B&amp;W</option><option value="color" {{ 'selected' if x.color == 'color' }}>Colour</option></select>
+                  <input type="number" name="fcopies" min="1" max="50" value="{{ x.copies }}" aria-label="Copies"></p>
+              {% endfor %}
+            {% else %}
+              <p><select name="color"><option value="bw">B&amp;W</option><option value="color" {{ 'selected' if r.color == 'color' }}>Colour</option></select>
+                <input type="number" name="copies" min="1" max="50" value="{{ r.copies }}" aria-label="Copies"></p>
+            {% endif %}
+            <p><select name="sides"><option value="single">Single side</option><option value="double" {{ 'selected' if r.sides == 'double' }}>Double side</option></select>
+              <button class="btn main">Save</button></p>
+          </form>
+        </details>
+      {% endif %}
+    </article>
+  {% endmacro %}
+
+  <form class="search" method="get" action="{{ base }}/admin">
+    <input name="q" value="{{ q }}" maxlength="10" placeholder="Token thedunga" autocomplete="off">
+    <button class="btn">Search</button>
+    {% if q %}<a class="btn" href="{{ base }}/admin">Clear</a>{% endif %}
+  </form>
+
+  <div class="board">
+    {% set cols = [('Waiting', 'var(--amber)', rows|selectattr('status','in',['waiting','failed'])|list),
+                   ('Printing', 'var(--blue)', rows|selectattr('status','in',['queued','printing'])|list|reverse|list),
+                   ('Ready / Baaki', 'var(--lime)', []),
+                   ('Mudinjadhu', 'var(--line)', [])] %}
+    {% for title, colour, list in cols %}
+      {% if title == 'Ready / Baaki' %}
+        {% set list = (rows|selectattr('status','equalto','ready')|list) + (rows|selectattr('status','equalto','delivered')|rejectattr('paid')|list) %}
+      {% elif title == 'Mudinjadhu' %}
+        {% set list = (rows|selectattr('status','equalto','delivered')|selectattr('paid')|list) + (rows|selectattr('status','equalto','cancelled')|list) %}
+      {% endif %}
+      <section class="col" style="--c:{{ colour }}">
+        <h2><span>{{ title }} ({{ list|length }})</span>
+          {% if title == 'Ready / Baaki' and list|selectattr('status','equalto','ready')|list %}
+            <form method="post" action="{{ base }}/admin/deliver-all" data-ask="Ready orders ellaam kuduthaacha?"><button class="btn">Ellaam kuduthaachu</button></form>
+          {% elif title == 'Mudinjadhu' and list %}
+            <form method="post" action="{{ base }}/admin/clear"><button class="btn">Clear</button></form>
+          {% endif %}
+        </h2>
+        {% for r in list %}{{ card(r) }}{% else %}<p class="empty">Onnum illa</p>{% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+
+  <details class="panel">
+    <summary>Walk-in xerox bill</summary>
+    <form class="grid" method="post" action="{{ base }}/admin/walkin">
+      <label>Pages<input type="number" name="pages" min="1" max="5000" required></label>
+      <label>Copies<input type="number" name="copies" min="1" max="500" value="1"></label>
+      <label>Colour<select name="color"><option value="bw">B&amp;W</option><option value="color">Colour</option></select></label>
+      <label>Side<select name="sides"><option value="single">Single</option><option value="double">Double</option></select></label>
+      <label>Payment<select name="pay"><option value="cash">Cash</option><option value="upi">UPI</option><option value="">Baaki</option></select></label>
+      {% for key, label, rate in [('staple','Stapling',cfg.addon_staple), ('spiral','Spiral',cfg.addon_spiral), ('lam','Lamination',cfg.addon_lam)] if rate and rate > 0 %}
+        <label class="check"><input type="checkbox" name="addons" value="{{ key }}">{{ label }}</label>
+      {% endfor %}
+      <button class="btn main">Bill save</button>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>Settings (rate, shop details)</summary>
+    <form class="grid" method="post" action="{{ base }}/admin/settings">
+      <label>Shop peru<input name="name" maxlength="60" value="{{ cfg.name }}"></label>
+      {% for key, label in [('bw_rate','B&W rate'), ('color_rate','Colour rate'), ('duplex_discount','Double side discount / page'),
+                            ('photo_rate','Passport sheet rate'), ('max_pages','Max pages / order'), ('bulk_min','Bulk: evlo pages mela'),
+                            ('bulk_bw','Bulk B&W rate'), ('bulk_color','Bulk colour rate'), ('addon_staple','Stapling'),
+                            ('addon_spiral','Spiral binding'), ('addon_lam','Lamination / page')] %}
+        <label>{{ label }}<input type="number" step="any" min="0" name="{{ key }}" value="{{ cfg[key] if cfg[key] is not none else 0 }}"></label>
+      {% endfor %}
+      <label>UPI ID<input name="upi_id" value="{{ cfg.upi_id or '' }}" placeholder="shopname@okaxis"></label>
+      <label>Area<input name="area" maxlength="120" value="{{ cfg.area or '' }}"></label>
+      <label>Address<input name="address" maxlength="120" value="{{ cfg.address or '' }}"></label>
+      <label>Latitude<input name="lat" id="lat" value="{{ cfg.lat if cfg.lat is not none else '' }}"></label>
+      <label>Longitude<input name="lng" id="lng" value="{{ cfg.lng if cfg.lng is not none else '' }}"></label>
+      <button class="btn" type="button" id="locate">Ippo irukkura location podu</button>
+      <label class="check"><input type="checkbox" name="auto_queue" value="1" {{ 'checked' if cfg.auto_queue }}>Auto print (kadaila irundhu varra orders)</label>
+      <button class="btn main">Settings save</button>
+    </form>
+    {% if cfg.express_fee %}<p class="empty">Express fee &#8377;{{ '%g' % cfg.express_fee }} (super admin mattum maatha mudiyum)</p>{% endif %}
+  </details>
+
+  {% if shop.coin_cost %}
+  <details class="panel">
+    <summary>Coin recharge</summary>
+    <p style="margin-top:10px">Balance: <b>{{ shop.coins }}</b> coins. 1 coin = &#8377;{{ '%g' % coin_price }}</p>
+    {% if super_upi %}
+      <p style="margin:8px 0">UPI ID: <b>{{ super_upi }}</b></p>
+      <a class="btn main" href="upi://pay?pa={{ super_upi|urlencode }}&amp;cu=INR&amp;tn={{ ('Coins ' ~ shop.name)|urlencode }}">UPI-la anuppu</a>
+    {% else %}<p>Recharge-ku admin-a contact pannunga.</p>{% endif %}
+  </details>
+  {% endif %}
+
+  <details class="panel">
+    <summary>Featured shop (Ad)</summary>
+    {% if featured_until %}<p style="margin-top:10px">Unga shop <b>{{ featured_until }}</b> varai Featured-a irukku.</p>{% endif %}
+    <p style="margin:10px 0">Shops page-la mela "Featured &bull; Ad" nu theriyum. 30 naal = <b>&#8377;{{ '%g' % featured_price }}</b></p>
+    {% if super_upi %}
+      <p style="margin-bottom:8px">UPI ID: <b>{{ super_upi }}</b></p>
+      <a class="btn main" href="upi://pay?pa={{ super_upi|urlencode }}&amp;am={{ '%.2f' % featured_price }}&amp;cu=INR&amp;tn={{ ('Featured ' ~ shop.name)|urlencode }}">{{ 'Neettikka pay pannunga' if featured_until else 'Pay pannunga' }}</a>
+      <p class="empty">Pay panna apram admin-ku sollunga; avanga confirm panni on pannuvaanga.</p>
+    {% else %}<p>Admin-a contact pannunga.</p>{% endif %}
+  </details>
+
+  <details class="panel">
+    <summary>Password maathu</summary>
+    <form class="grid" method="post" action="{{ base }}/admin/password">
+      <label>Pudhu password (min 6)<input type="password" name="password" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn main">Maathu</button>
+    </form>
+  </details>
+  <div data-ad="bottom"></div>
+</div>
+
+<div class="counter" id="counter" hidden>
+  <h1>READY TOKENS</h1>
+  <div id="readyList"></div>
+  <p style="margin-top:30px"><button class="btn" id="counterClose" type="button">Close</button></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const searching = !!document.body.dataset.q;
+const read = (s, k) => { try { return s.getItem(k); } catch(e){ return null; } };
+const write = (s, k, v) => { try { s.setItem(k, v); } catch(e){} };
+const SEEN = location.pathname + "seen";
+let voice = read(localStorage, "voice") === "1";
+
+function paintVoice(){
+  $("sound").textContent = "Voice alert: " + (voice ? "ON" : "OFF");
+  $("sound").classList.toggle("on", voice);
+}
+function say(text){
+  if (voice && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+function after(){
+  document.querySelectorAll("time[data-utc]").forEach(t => {
+    const d = new Date(t.dataset.utc.replace(" ", "T") + "Z");
+    t.textContent = d.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});
+  });
+  const box = $("readyList"); box.textContent = "";
+  document.querySelectorAll(".col:nth-child(3) .order").forEach(o => {
+    if (o.querySelector('form[action$="/deliver"]')){
+      const s = document.createElement("span"); s.textContent = o.dataset.token; box.append(s);
+    }
+  });
+  if (!box.children.length) box.textContent = "Ippo ready token illa";
+  if (searching) return;
+  const orders = [...document.querySelectorAll(".order")];
+  const stored = read(sessionStorage, SEEN);
+  const last = stored === null ? null : +stored;
+  const top = Math.max(last || 0, ...orders.map(o => +o.dataset.id));
+  if (last !== null)
+    orders.filter(o => +o.dataset.id > last && o.dataset.walkin === "0")
+      .forEach(o => say("Pudhu order. Token " + o.dataset.token.split("").join(" ")));
+  write(sessionStorage, SEEN, top);
+}
+
+async function refresh(){
+  const live = $("live");
+  // type pannumbodhu / edit thirandhirukkumbodhu page maara koodaadhu
+  const busy = () => live.querySelector("details[open]") || (live.contains(document.activeElement) && document.activeElement.matches("input,select"));
+  if (busy()) return;
+  try {
+    const r = await fetch(location.href, {cache:"no-store"});
+    if (!r.ok) return;
+    const next = new DOMParser().parseFromString(await r.text(), "text/html").getElementById("live");
+    if (!next) return location.reload();       // login mudinjidhu
+    if (busy()) return;
+    live.replaceWith(next);
+    after();
+  } catch(e){}
+}
+
+document.addEventListener("submit", e => {
+  if (e.target.dataset.ask && !confirm(e.target.dataset.ask)) e.preventDefault();
+});
+$("sound").onclick = () => { voice = !voice; write(localStorage, "voice", voice ? "1" : "0"); paintVoice(); say("Voice alert on"); };
+$("counterBtn").onclick = () => $("counter").hidden = false;
+$("counterClose").onclick = () => $("counter").hidden = true;
+$("locate").onclick = () => {
+  if (!navigator.geolocation) return alert("Location kidaikaadhu");
+  navigator.geolocation.getCurrentPosition(
+    p => { $("lat").value = p.coords.latitude.toFixed(6); $("lng").value = p.coords.longitude.toFixed(6); },
+    () => alert("Location allow pannunga (HTTPS-la dhaan velai seiyum)"));
+};
+paintVoice();
+after();
+if (!searching) setInterval(refresh, 10000);
+</script>
+<script src="/ads.js"></script>
+</body>
+</html>

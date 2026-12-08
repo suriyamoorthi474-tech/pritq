@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c8ff3d'/%3E%3Ccircle cx='21' cy='21' r='9' fill='none' stroke='%2312143a' stroke-width='5'/%3E%3Cpath d='M30 12v25h8' fill='none' stroke='%2312143a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Print shops - printq</title>
+<style>
+:root{--bg:#0b0e26;--panel:#151a3d;--panel2:#1b2150;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;--ink:#12143a;--red:#ff5d6c;--amber:#ffb53d;
+  --grad:linear-gradient(135deg,#e2ff6e,#b6f53a 55%,#8fe84a);--glow:0 8px 24px #c8ff3d40}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);padding-bottom:140px;
+  background:radial-gradient(900px 520px at 90% -8%,#3b40aa88,transparent 62%),radial-gradient(700px 520px at -12% 30%,#7a2fb844,transparent 62%),radial-gradient(600px 400px at 60% 105%,#1f8fa633,transparent 60%),var(--bg);
+  background-attachment:fixed}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.01em;padding:22px 0 14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+button:active:not(:disabled){transform:scale(.96)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+main{animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* top bar */
+.hdr{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -14px;padding:12px 14px;
+  background:#0b0e26cc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}
+.logo{color:var(--txt);display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.logo svg{width:34px;height:34px;flex:none}
+.logo span{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.logo i{font-style:normal;color:var(--lime)}
+.hdr .pill{font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--txt);background:#ffffff0a}
+
+/* hero */
+.hero{padding:26px 2px 6px}
+.hero h1{padding:0;font-size:42px;line-height:1.05;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;color:var(--ink);background:var(--grad);padding:0 10px;border-radius:10px;display:inline-block;transform:rotate(-2deg);box-shadow:var(--glow)}
+.hero small{display:block;margin-top:12px;font-size:15px}
+small,.dim{color:var(--dim);font-size:13px}
+.stats{display:flex;gap:10px;margin:20px 0 6px}
+.stats div{flex:1;padding:12px 6px;text-align:center;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px}
+.stats b{display:block;font-size:24px;color:var(--lime);line-height:1.1}
+.stats small{font-size:11px}
+
+/* live order */
+.live{display:block;position:relative;overflow:hidden;background:var(--grad);color:var(--ink);border-radius:20px;padding:14px 16px;margin:14px 0 12px;text-decoration:none;font-weight:700;box-shadow:var(--glow)}
+.live::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:#ffffff40}
+.live b{font:900 22px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.track{display:flex;gap:5px;margin-top:10px}
+.track i{flex:1;height:7px;border-radius:9px;background:#12143a26}
+.track i.on{background:var(--ink)}
+
+/* search */
+.search{width:100%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312143a' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 18px 50%/20px;
+  color:var(--ink);border:0;border-radius:99px;padding:16px 20px 16px 48px;box-shadow:0 5px 0 var(--lime),0 14px 30px #0005;margin:16px 0 22px;font-weight:600}
+.search::placeholder{color:#7d84ad;font-weight:500}
+.search:focus{outline:0;box-shadow:0 5px 0 var(--lime),0 0 0 4px #c8ff3d44,0 14px 30px #0005}
+
+/* price calculator (receipt) */
+.calc{display:block;background:#fff;color:var(--ink);padding:14px 16px 20px;margin-bottom:18px;border-radius:18px 18px 0 0;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 8px repeat-x;
+  filter:drop-shadow(0 10px 20px #0006)}
+.calc label{display:block;font:800 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;margin-bottom:6px;color:var(--mut,#575e82)}
+.calc div{display:flex;gap:12px;align-items:center}
+.calc input{flex:1;min-width:0;background:none;border:0;border-bottom:2px dashed #b9bfda;border-radius:0;color:var(--ink);font:900 30px ui-monospace,Consolas,monospace;padding:2px 0}
+.calc input:focus{outline:0;border-color:var(--ink)}
+.calc input::placeholder{font-size:18px;color:#8b90b8}
+.calc .chip{background:var(--ink);color:var(--lime);border-color:var(--ink);min-width:78px}
+
+/* filters */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#ffffff08;border-radius:99px;padding:9px 15px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip:hover{border-color:var(--lime)}
+.chip.on{background:var(--grad);border-color:transparent;color:var(--ink);box-shadow:var(--glow)}
+.warn{color:var(--amber);font-size:13px;margin-top:8px}
+.warn:empty{display:none}
+
+/* shop cards */
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+h2{font-size:17px;font-weight:800}
+.badge{font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--grad);color:var(--ink);white-space:nowrap}
+.badge.waiting{background:var(--amber)}
+.badge.queued,.badge.printing{background:#5db2ff}
+.badge.off,.badge.failed,.badge.cancelled{background:var(--red);color:#fff}
+.badge.old{background:var(--line);color:var(--txt)}
+.rates{display:flex;gap:10px;margin:12px 0}
+.rates span{flex:1;background:#0f1332;border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--dim)}
+.rates b{display:block;color:var(--txt);font-size:18px}
+.go{display:block;text-align:center;text-decoration:none;background:var(--grad);color:var(--ink);font-weight:900;border-radius:14px;padding:13px;margin-top:10px;box-shadow:var(--glow)}
+.go.dull{background:var(--line);color:var(--txt);box-shadow:none}
+.est{background:#c8ff3d1f;color:var(--lime);border-radius:12px;padding:9px;text-align:center;font-weight:800;margin-top:8px}
+.star{font-size:24px;line-height:1;color:var(--dim);padding:2px 5px}
+.star:hover{transform:scale(1.2)}
+.star.on{color:var(--amber)}
+small.stars{display:block;color:var(--amber);font-weight:800}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts>*{flex:1;text-align:center;border:1px solid var(--line);border-radius:99px;padding:9px;font-size:13px;font-weight:700;color:var(--txt);text-decoration:none;background:#ffffff08}
+.acts>*:hover{border-color:var(--lime)}
+.bestbadge{display:inline-block;background:var(--amber);color:var(--ink);font-size:11px;font-weight:900;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.bestbadge.ad{background:none;border:1px solid var(--amber);color:var(--amber)}
+
+/* featured shop */
+.card.big{position:relative;overflow:hidden;background:var(--grad);color:var(--ink);border:0;border-radius:30px 30px 30px 8px;padding:20px;box-shadow:0 18px 44px #c8ff3d33,0 10px 30px #0006}
+.card.big::before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:#ffffff38}
+.card.big>*{position:relative}
+.big h2{font-size:26px;line-height:1.15}
+.big small,.big .warn{color:var(--ink)}
+.big .tagline{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;margin-bottom:10px;background:#12143a1f;border-radius:99px;padding:4px 10px}
+.big .rates span{background:#12143a14;color:var(--ink);text-align:left;padding:10px 12px;border:0}
+.big .rates b{color:var(--ink);font-size:30px;letter-spacing:-.02em}
+.big .badge{background:var(--ink);color:var(--lime)}
+.big .badge.off{background:var(--red);color:#fff}
+.big .star{color:var(--ink)}
+.big small.stars{color:var(--ink);font-size:15px;margin-bottom:4px}
+.big .go{background:var(--ink);color:var(--lime);border-radius:99px;box-shadow:0 8px 20px #12143a55;padding:15px;font-size:16px}
+.big .est{background:var(--ink)}
+.big .acts>*{border-color:#12143a55;color:var(--ink);background:#ffffff30}
+
+/* other shops: list */
+.card.row{background:#ffffff06;border:1px solid #ffffff0f;border-radius:20px;padding:14px;margin:0 0 10px;transition:.2s}
+.card.row:hover{border-color:var(--line);background:#ffffff0c}
+.line{display:flex;gap:12px;align-items:center}
+.avatar{width:52px;height:52px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--ink);position:relative;box-shadow:0 6px 16px #0005}
+.avatar::after{content:"";position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;border:3px solid var(--bg);background:var(--lime)}
+.avatar.off::after{background:var(--red)}
+.mid{flex:1;min-width:0}
+.mid small{display:block}
+.arrow{width:46px;height:46px;flex:none;border-radius:16px;background:var(--grad);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;text-decoration:none;box-shadow:var(--glow)}
+.arrow.dull{background:var(--line);color:var(--txt);box-shadow:none}
+.row .est{text-align:left;margin-left:64px;background:none;padding:6px 0 0}
+.row .warn{margin-left:64px}
+.row .acts{margin:8px 0 0 64px;gap:16px}
+.row .acts>*{flex:none;border:0;padding:0;background:none;color:var(--dim);text-decoration:underline}
+
+/* orders: ticket */
+.ticket{position:relative;background:linear-gradient(#fff,#f1f3ff);color:var(--ink);border-left:10px solid var(--lime);border-radius:8px 20px 20px 8px;padding:14px;margin:0 0 14px;box-shadow:0 10px 26px #0005}
+.ticket small{color:#575e82}
+.token{position:relative;font:900 30px ui-monospace,Consolas,monospace;letter-spacing:.08em;border-top:2px dashed #d5daee;margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+.token a{font:800 13px system-ui;letter-spacing:0;color:var(--ink);background:var(--grad);border-radius:99px;padding:7px 12px;text-decoration:none}
+.token::before,.token::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.token::before{left:-33px}
+.token::after{right:-23px}
+
+/* coupons */
+.coupon{position:relative;background:#ffd166;color:var(--ink);border-radius:22px;border:2px dashed var(--ink);outline:6px solid #ffd166;padding:16px;text-align:center;margin:6px 6px 24px;min-height:140px;overflow-wrap:anywhere;box-shadow:0 14px 30px #0005}
+.coupon:nth-child(3n+2){background:#ff9ecb;outline-color:#ff9ecb}
+.coupon:nth-child(3n){background:#9fe8ff;outline-color:#9fe8ff}
+.coupon.dead{opacity:.45}
+.coupon small{display:block;color:var(--ink)}
+.code{font:900 26px ui-monospace,Consolas,monospace;margin:6px 0;letter-spacing:.04em}
+.copy{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:8px 18px;font-weight:800;margin-top:10px;text-decoration:none;color:var(--ink);font-size:14px}
+.copy:hover{background:var(--ink);color:var(--lime)}
+.coupon canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;touch-action:none}
+.empty{text-align:center;color:var(--dim);padding:48px 10px}
+.empty::before{content:"\1F9FE";display:block;font-size:44px;margin-bottom:10px;opacity:.8}
+
+/* floating menu */
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;display:flex;justify-content:center;gap:2px;
+  background:#151a3dd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff1c;border-radius:99px;padding:6px;box-shadow:0 12px 34px #000a;z-index:7}
+nav button,nav a{flex:1;max-width:160px;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13px;color:var(--dim);text-align:center;text-decoration:none}
+nav button:hover,nav a:hover{color:var(--txt)}
+nav button.on{background:var(--grad);color:var(--ink);box-shadow:var(--glow)}
+
+/* brand */
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px 0 6px;color:var(--dim);font-size:12px;font-weight:700}
+.brand svg{width:22px;height:22px}
+.brand b{color:var(--txt);font-size:14px}
+.brand i{font-style:normal;color:var(--lime)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* sort, view toggle, favourites, pills, grid */
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 12px}
+.sortbox{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.sortbox span{font-size:12px;font-weight:700;color:var(--dim)}
+.sortbox select{flex:1;min-width:0;background:none;border:0;color:var(--txt);font:700 14px system-ui;padding:11px 0;appearance:none;-webkit-appearance:none}
+.sortbox select option{color:#12143a}
+.viewtog{display:flex;background:#0f1332;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.viewtog button{width:40px;height:36px;border-radius:10px;color:var(--dim);font-size:18px}
+.viewtog button.on{background:var(--grad);color:var(--ink)}
+.cnt{font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 2px 10px}
+.cnt:empty{display:none}
+#favs{margin-bottom:16px}
+.favh{display:block;font-weight:800;letter-spacing:.14em;font-size:11px;color:var(--amber);margin-bottom:8px}
+.favrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.favrow::-webkit-scrollbar{display:none}
+.favchip{flex:none;display:flex;align-items:center;gap:8px;background:#ffffff0a;border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 6px;color:var(--txt);text-decoration:none;font-weight:700;font-size:13px}
+.favchip.off{opacity:.55}
+.fav-av{width:30px;height:30px;border-radius:50%;background:var(--amber);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.pl{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#ffffff10;color:var(--txt)}
+.pl.open{background:#c8ff3d22;color:var(--lime)}
+.pl.closed{background:#ff5d6c26;color:var(--red)}
+#shops.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#shops.grid .card{margin:0}
+#shops.grid .card.big{grid-column:1/-1}
+#shops.grid .empty{grid-column:1/-1}
+#shops.grid .card.row{position:relative;padding:14px 12px}
+#shops.grid .line{flex-direction:column;align-items:stretch;gap:10px}
+#shops.grid .row .star{position:absolute;top:8px;right:8px}
+#shops.grid .arrow{width:100%;height:40px;border-radius:12px}
+#shops.grid .row .est,#shops.grid .row .warn{margin-left:0}
+#shops.grid .row .acts{margin-left:0;flex-wrap:wrap;gap:6px 14px}
+#shops.grid .bestbadge{font-size:10px}
+
+/* featured carousel */
+#feat{margin:16px 0 6px}
+.feath{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.feath .favh{margin:0}
+.feath small{font-size:11px}
+.featrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:6px 14px 16px;-webkit-overflow-scrolling:touch}
+.featrow::-webkit-scrollbar{display:none}
+.fcard{flex:none;width:78%;max-width:300px;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;background:var(--grad);color:var(--ink);border-radius:26px 26px 26px 8px;padding:16px;text-decoration:none;box-shadow:0 14px 34px #c8ff3d2a,0 8px 24px #0006}
+.featrow.one .fcard{width:100%;max-width:none}
+.fcard::before{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:#ffffff38}
+.fcard>*{position:relative}
+.fcard.off{background:linear-gradient(135deg,#d3d7f0,#aab0d6);box-shadow:0 8px 24px #0006}
+.ftop{display:flex;justify-content:space-between;align-items:center}
+.fcard .badge{background:var(--ink);color:var(--lime)}
+.fcard .badge.off{background:var(--red);color:#fff}
+.fad{font-size:10px;font-weight:900;letter-spacing:.14em;background:#12143a22;border-radius:99px;padding:3px 9px}
+.fcard h3{font-size:21px;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.fcard small{color:var(--ink);display:block}
+.frates{display:flex;gap:8px;margin:4px 0}
+.frates span{flex:1;background:#12143a14;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700}
+.frates b{display:block;font-size:22px;letter-spacing:-.02em}
+.fstars{font-weight:800}
+.fbest{align-self:flex-start;background:var(--amber);border-radius:99px;font-size:10px;font-weight:900;padding:3px 10px}
+.fest{background:var(--ink);color:var(--lime);border-radius:10px;padding:6px;text-align:center;font-weight:800;font-size:12px}
+.fgo{margin-top:auto;background:var(--ink);color:var(--lime);border-radius:99px;text-align:center;padding:12px;font-weight:900}
+.fcard.off .fgo{background:#12143a99;color:#fff}
+</style>
+</head>
+<body data-shops='{{ shops|tojson }}'>
+<div class="wrap">
+  <header class="hdr"><a class="logo" href="/" aria-label="printq home"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>print<i>q</i></span></a><a class="pill" href="/login">Shop login</a></header>
+  <main data-tab="shops">
+    <div class="hero">
+      <h1>Queue-la<br><em>nikkaadheenga</em></h1>
+      <small>Phone-la upload pannunga, token vaangunga</small>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="live"></div>
+    <div data-ad="shops"></div>
+    <div id="feat" hidden></div>
+    <input class="search" id="q" type="search" placeholder="Shop peru / area thedunga">
+    <div class="calc">
+      <label for="pages">VILAI CALCULATOR</label>
+      <div>
+        <input id="pages" type="number" min="1" max="5000" inputmode="numeric" placeholder="Evlo pages?">
+        <button class="chip" id="ctype">B&amp;W</button>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip" id="cheap">Kammi vilai</button>
+      <button class="chip" id="near">Pakkathula irukkuradhu</button>
+      <button class="chip" id="openOnly">Open mattum</button>
+      <button class="chip" id="top4">&#9733; 4+ rating</button>
+      <button class="chip" id="favOnly">&#9825; Favourites</button>
+    </div>
+    <div class="tools">
+      <label class="sortbox"><span>Sort</span>
+        <select id="sort" aria-label="Sort shops">
+          <option value="auto">Best match</option>
+          <option value="cheap">Kammi vilai</option>
+          <option value="near">Pakkathula</option>
+          <option value="rating">Top rated</option>
+          <option value="recent">Recently used</option>
+        </select></label>
+      <div class="viewtog" role="group" aria-label="View">
+        <button type="button" id="vlist" class="on" aria-label="List view" aria-pressed="true">&#9776;</button>
+        <button type="button" id="vgrid" aria-label="Grid view" aria-pressed="false">&#9638;</button>
+      </div>
+    </div>
+    <p class="warn" id="geo" role="alert"></p>
+    <div id="favs" hidden></div>
+    <p class="cnt" id="cnt"></p>
+    <div id="shops"></div>
+  </main>
+  <main data-tab="orders" hidden><h1>My orders</h1><div id="orders"></div></main>
+  <main data-tab="coupons" hidden><h1>Coupons</h1><div id="coupons"></div></main>
+  <div data-ad="bottom"></div>
+  <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Powered by <b>print<i>q</i></b></span></div>
+</div>
+<nav>
+  <a href="/">&#127968; Home</a>
+  <button data-go="shops">Shops</button>
+  <button data-go="orders">My orders</button>
+  <button data-go="coupons">Coupons</button>
+</nav>
+<script>
+const $ = id => document.getElementById(id);
+const SHOPS = JSON.parse(document.body.dataset.shops);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const money = n => "₹" + (+n).toFixed(2).replace(/\.00$/, "");
+const link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; return a; };
+const empty = (box, text) => box.append(el("p", "empty", text));
+let here = null, openOnly = false, cheap = false, colour = false, top4 = false, favOnly = false, sortBy = "auto", grid = false;
+const rate = s => colour ? s.color : s.bw;
+
+/* ---------- shops ---------- */
+function km(s){
+  if (!here || s.lat == null || s.lng == null) return null;
+  const r = Math.PI / 180;
+  const a = Math.sin((s.lat - here.lat) * r / 2) ** 2 +
+    Math.cos(here.lat * r) * Math.cos(s.lat * r) * Math.sin((s.lng - here.lng) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+
+function drawShops(){
+  const box = $("shops"); box.textContent = "";
+  const q = $("q").value.trim().toLowerCase();
+  const recent = (read("myorders") || []).map(o => o.base);
+  const rank = s => { const i = recent.indexOf("/s/" + s.slug); return i < 0 ? 999 : i; };
+  box.className = grid ? "grid" : "";
+  const stars = x => x.nrating ? x.rating : -1;
+  const list = SHOPS.filter(s => (!openOnly || s.open) && (!top4 || (s.nrating && s.rating >= 4)) && (!favOnly || isFav(s))
+      && (s.name + " " + s.area + " " + s.address).toLowerCase().includes(q))
+    .sort((a, b) => cheap ? b.open - a.open || rate(a) - rate(b)
+      : here ? (km(a) ?? 1e9) - (km(b) ?? 1e9)
+      : sortBy === "rating" ? b.open - a.open || stars(b) - stars(a) || b.nrating - a.nrating
+      : sortBy === "recent" ? rank(a) - rank(b) || b.open - a.open
+      : isFav(b) - isFav(a) || rank(a) - rank(b));
+  $("cnt").textContent = list.length + (list.length === 1 ? " shop" : " shops");
+  drawFeatured(q); drawFavs(q);
+  if (!list.length) return empty(box, favOnly ? "Innum favourite shop illa. Shop pakkathula \u2606 thattunga." : "Shop edhuvum kidaikala");
+  const tints = ["#9fe8ff", "#ff9ecb", "#ffd166", "#b9a7ff"];
+  list.forEach((s, i) => {
+    const d = km(s);
+    const card = el("div", "card row");
+    const where = [s.area, s.address].filter(Boolean).join(", ");
+    const extra = [d !== null ? d.toFixed(1) + " km" : "", rank(s) === 0 ? "Kadaisiya pona shop" : ""].filter(Boolean).join(" \u2022 ");
+    const star = el("button", "star" + (isFav(s) ? " on" : ""), isFav(s) ? "\u2605" : "\u2606");
+    star.setAttribute("aria-label", "Favourite"); star.setAttribute("aria-pressed", !!isFav(s));
+    star.onclick = () => {
+      const f = read("favs") || [];
+      write("favs", f.includes(s.slug) ? f.filter(x => x !== s.slug) : [...f, s.slug]);
+      drawShops();
+    };
+    const href = `/s/${s.slug}/`;
+    const line = el("div", "line"), mid = el("div", "mid");
+    const face = el("span", "avatar" + (s.open ? "" : " off"), [...s.name.trim()][0] || "?");
+    face.style.background = tints[i % tints.length];
+    face.title = s.open ? "Open" : "Closed";
+    mid.append(el("h2", "", s.name),
+      el("small", "stars", starText(s)),
+      pills(s),
+      el("small", "", [where, extra].filter(Boolean).join(" \u2022 ")));
+    const go = link("arrow" + (s.open ? "" : " dull"), "\u2192", href);
+    go.setAttribute("aria-label", s.name + (s.open ? " - print pannu" : " - shop paarkka"));
+    line.append(face, mid, star, go);
+    if (s.featured) card.append(el("span", "bestbadge ad", "AD"), " ");
+    if (s.best) card.append(el("span", "bestbadge", "\uD83C\uDFC6 BEST SELLER"));
+    card.append(line);
+    if (s.problem) card.append(el("p", "warn", "Printer problem: " + s.problem));
+    const n = Math.min(5000, parseInt($("pages").value) || 0);
+    if (n > 0) card.append(el("div", "est", `${n} pages ${colour ? "colour" : "B&W"}: sumaar ${money(n * rate(s))}`));
+    const acts = el("div", "acts");
+    const place = s.lat != null && s.lng != null ? `${s.lat},${s.lng}` : [s.name, s.address, s.area].filter(Boolean).join(", ");
+    const map = link("", "Vazhi kaattu", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place));
+    map.target = "_blank"; map.rel = "noopener";
+    const share = el("button", "", "Share");
+    share.onclick = async () => {
+      const url = location.origin + href;
+      try {
+        if (navigator.share) await navigator.share({title:s.name, url});
+        else { await navigator.clipboard.writeText(url); share.textContent = "Link copy aachu"; }
+      } catch(e){}
+    };
+    acts.append(map, share); card.append(acts);
+    box.append(card);
+  });
+}
+
+/* ---------- featured carousel (max 5, rotates when more) ---------- */
+const FEAT_MAX = 5, featSeed = Math.random();
+function featuredShops(){
+  const all = SHOPS.filter(s => s.featured);
+  const open = all.filter(s => s.open), shut = all.filter(s => !s.open);
+  const k = open.length ? Math.floor(featSeed * open.length) : 0;   // ovvoru visit-kum vera shop mudhalla varum
+  return [...open.slice(k), ...open.slice(0, k), ...shut].slice(0, FEAT_MAX);
+}
+
+function drawFeatured(q){
+  const box = $("feat"); box.textContent = "";
+  const list = featuredShops();
+  box.hidden = !list.length || !!q;
+  if (box.hidden) return;
+  const head = el("div", "feath");
+  head.append(el("small", "favh", "★ FEATURED SHOPS"), el("small", "", "AD"));
+  const row = el("div", "featrow" + (list.length === 1 ? " one" : ""));
+  const n = Math.min(5000, parseInt($("pages").value) || 0);
+  list.forEach(s => {
+    const a = link("fcard" + (s.open ? "" : " off"), "", `/s/${s.slug}/`);
+    a.setAttribute("aria-label", s.name + (s.open ? " - print pannu" : " - shop paarkka"));
+    const top = el("div", "ftop");
+    top.append(el("span", "badge" + (s.open ? "" : " off"), s.open ? "OPEN" : "CLOSED"), el("span", "fad", "AD"));
+    const rates = el("div", "frates");
+    [["B&W / page", s.bw], ["Colour / page", s.color]].forEach(([t, v]) => {
+      const sp = el("span", "", t); sp.prepend(el("b", "", money(v))); rates.append(sp);
+    });
+    a.append(top, el("h3", "", s.name), el("small", "", [s.area, s.address].filter(Boolean).join(", ")), rates, el("small", "fstars", starText(s)));
+    if (s.best) a.append(el("span", "fbest", "🏆 BEST SELLER"));
+    if (n > 0) a.append(el("div", "fest", `${n} pages: sumaar ${money(n * rate(s))}`));
+    a.append(el("span", "fgo", s.open ? "Print pannu →" : "Shop paarkka"));
+    row.append(a);
+  });
+  box.append(head, row);
+}
+
+function pills(s){
+  const d = el("div", "pills");
+  d.append(el("span", "pl " + (s.open ? "open" : "closed"), s.open ? "\u25CF Open" : "\u25CF Closed"),
+    el("span", "pl", "B&W " + money(s.bw)), el("span", "pl", "Colour " + money(s.color)));
+  return d;
+}
+
+function drawFavs(q){
+  const box = $("favs"); box.textContent = "";
+  const favs = SHOPS.filter(isFav);
+  box.hidden = !favs.length || favOnly || !!q;
+  if (box.hidden) return;
+  box.append(el("small", "favh", "\u2605 UNGA FAVOURITES"));
+  const row = el("div", "favrow");
+  favs.forEach(s => {
+    const a = link("favchip" + (s.open ? "" : " off"), "", `/s/${s.slug}/`);
+    a.append(el("span", "fav-av", [...s.name.trim()][0] || "?"), el("span", "", s.name));
+    row.append(a);
+  });
+  box.append(row);
+}
+
+const starText = s => s.nrating ? `\u2605 ${s.rating.toFixed(1)} (${s.nrating})` : "\u2606 Innum rating illa";
+
+const isFav = s => (read("favs") || []).includes(s.slug);
+
+function drawStats(){
+  const box = $("stats"); box.textContent = "";
+  const open = SHOPS.filter(s => s.open);
+  const add = (v, t) => { const d = el("div"); d.append(el("b", "", v), el("small", "", t)); box.append(d); };
+  add(open.length, "Ippo open");
+  add(SHOPS.length, "Motha shops");
+  if (open.length) add(money(Math.min(...open.map(s => s.bw))), "B&W mudhal");
+}
+
+function drawLive(){
+  const box = $("live"); box.textContent = "";
+  const steps = ["waiting", "queued", "printing", "ready"];
+  (read("myorders") || []).filter(o => steps.includes(o.status)).slice(0, 3).forEach(o => {
+    const a = link("live", "", `${o.base}/#${o.token}`), bar = el("div", "track");
+    a.append(el("b", "", o.token), ` \u2022 ${NAMES[o.status]} \u2022 ${o.shop}`);
+    if (o.status === "queued") a.append(el("div", "", `Munnadi ${o.ahead} order, sumaar ${o.eta} min`));
+    steps.forEach((_, i) => bar.append(el("i", i <= steps.indexOf(o.status) ? "on" : "")));
+    a.append(bar); box.append(a);
+  });
+}
+
+/* ---------- orders ---------- */
+const NAMES = {waiting:"Waiting", queued:"Queue-la", printing:"Print aagudhu", ready:"Ready", delivered:"Kuduthaachu", cancelled:"Cancelled", failed:"Print aagala"};
+const done = o => ["delivered", "cancelled", "failed", "gone"].includes(o.status);
+
+async function refresh(){
+  const list = read("myorders") || [];
+  await Promise.all(list.map(async o => {
+    if (o.status === "gone" || o.status === "cancelled" || (o.status === "delivered" && o.paid)) return;
+    try {
+      const r = await fetch(`${o.base}/api/status/${o.token}`, {cache:"no-store"});
+      if (r.status === 404){ o.status = "gone"; return; }
+      if (!r.ok) return;
+      const d = await r.json();
+      Object.assign(o, {status:d.status, price:d.price, paid:d.paid, ahead:d.ahead, eta:d.eta_min});
+      if (d.coupons) o.coupons = d.coupons;
+    } catch(e){}
+  }));
+  // naduvula pudhu order serndhirundhaa adhu azhiyakkoodaadhu
+  const now = read("myorders") || [];
+  write("myorders", now.map(n => list.find(o => o.base === n.base && o.token === n.token) || n));
+  drawLive(); drawOrders(); drawCoupons();
+}
+
+function drawOrders(){
+  const box = $("orders"); box.textContent = "";
+  const list = (read("myorders") || []).sort((a, b) => done(a) - done(b) || b.at - a.at);
+  if (!list.length) return empty(box, "Innum order illa. Shops-la oru shop select pannunga.");
+  list.forEach(o => {
+    const card = el("div", "ticket"), top = el("div", "top"), info = el("div");
+    info.append(el("h2", "", o.shop), el("small", "", new Date(o.at).toLocaleString("en-IN", {dateStyle:"medium", timeStyle:"short"})));
+    top.append(info, el("span", "badge " + (o.status === "gone" ? "old" : o.status || "old"), o.status === "gone" ? "Pazhaiyadhu" : NAMES[o.status] || "..."));
+    card.append(top);
+    if (o.status === "queued") card.append(el("small", "", `Munnadi ${o.ahead} order, sumaar ${o.eta} min`));
+    if (o.price !== undefined) card.append(el("p", "", money(o.price) + (o.paid ? " - Paid ✓" : " - Innum pay pannala")));
+    const t = el("div", "token", o.token);
+    if (o.status !== "gone") t.append(link("", "Paarkka →", `${o.base}/#${o.token}`));
+    card.append(t); box.append(card);
+  });
+}
+
+/* ---------- coupons ---------- */
+// expiry server-la UTC time-a irukku
+const expired = c => new Date(String(c.expires).replace(" ", "T") + "Z") <= new Date();
+
+function drawCoupons(){
+  const box = $("coupons"); box.textContent = "";
+  const list = (read("myorders") || []).flatMap(o => (o.coupons || []).map(c => ({...c, shop:o.shop, base:o.base})))
+    .filter(c => !expired(c));
+  if (!list.length) return empty(box, "Innum coupon illa. Order-ku pay panna apram inga varum.");
+  const dead = c => c.used;
+  list.sort((a, b) => dead(a) - dead(b));
+  list.forEach(c => {
+    const code = c.kind === "brand" ? c.reward_code : c.code;
+    const card = el("div", "coupon" + (dead(c) ? " dead" : ""));
+    card.append(el("small", "", c.shop), el("div", "code", code), el("b", "", c.text));
+    if (c.details) card.append(el("small", "", c.details));
+    card.append(el("small", "", c.used ? "Use aayiduchu" : "Valid: " + String(c.expires).slice(0, 10)));
+    if (!dead(c)){
+      const b = el("button", "copy", "Code copy");
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(code); b.textContent = "Copy aachu ✓"; }
+        catch(e){ b.textContent = "Code-a ezhudhikonga"; }
+      };
+      card.append(b);
+      if (/^https?:\/\//.test(c.link)){ const a = link("copy", "Open offer", c.link); a.target = "_blank"; a.rel = "noopener"; card.append(" ", a); }
+    }
+    box.append(card);
+    const key = c.base + "sc" + c.code;                 // upload page-um idhe key
+    if (!dead(c) && !read(key)) cover(card, key);
+  });
+}
+
+function cover(card, key){
+  if (!card.clientWidth) return;                        // tab theriyaadhappo size theriyaadhu
+  const cv = el("canvas"); card.append(cv);
+  cv.width = card.clientWidth; cv.height = card.clientHeight;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#8b90b8"; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = "#fff"; g.font = "bold 18px system-ui"; g.textAlign = "center";
+  g.fillText("Inga thechu paarunga", cv.width / 2, cv.height / 2);
+  g.globalCompositeOperation = "destination-out";
+  let down = false, moves = 0;
+  const rub = e => {
+    if (!down) return;
+    const r = cv.getBoundingClientRect();
+    g.beginPath(); g.arc(e.clientX - r.left, e.clientY - r.top, 24, 0, 7); g.fill();
+    if (++moves % 8) return;
+    const px = g.getImageData(0, 0, cv.width, cv.height).data;
+    let clear = 0, all = 0;
+    for (let i = 3; i < px.length; i += 64){ all++; if (!px[i]) clear++; }
+    if (clear / all > .4){ cv.remove(); write(key, 1); }
+  };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); rub(e); };
+  cv.onpointermove = rub;
+  cv.onpointerup = cv.onpointercancel = () => down = false;
+}
+
+/* ---------- tabs ---------- */
+function show(tab){
+  if (!["shops", "orders", "coupons"].includes(tab)) tab = "shops";
+  document.querySelectorAll("main").forEach(m => m.hidden = m.dataset.tab !== tab);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === tab));
+  history.replaceState(null, "", "#" + tab);
+  window.scrollTo(0, 0);
+  if (tab === "shops"){ drawStats(); drawLive(); drawShops(); }
+  else { drawOrders(); drawCoupons(); }
+  refresh();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.go));
+$("q").oninput = $("pages").oninput = drawShops;
+$("ctype").onclick = e => { colour = !colour; e.target.textContent = colour ? "Colour" : "B&W"; drawShops(); };
+const setSort = v => { sortBy = v; $("sort").value = v; };
+$("cheap").onclick = e => { cheap = !cheap; setSort(cheap ? "cheap" : "auto"); e.target.classList.toggle("on", cheap); drawShops(); };
+$("openOnly").onclick = e => { openOnly = !openOnly; e.target.classList.toggle("on", openOnly); drawShops(); };
+$("top4").onclick = e => { top4 = !top4; e.target.classList.toggle("on", top4); drawShops(); };
+$("favOnly").onclick = e => { favOnly = !favOnly; e.target.classList.toggle("on", favOnly); drawShops(); };
+
+function toggleNear(){
+  const btn = $("near");
+  $("geo").textContent = "";
+  if (here){ here = null; btn.classList.remove("on"); if (sortBy === "near") setSort("auto"); return drawShops(); }
+  if (!navigator.geolocation){ $("geo").textContent = "Indha phone-la location kidaikaadhu"; setSort("auto"); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => { here = {lat:p.coords.latitude, lng:p.coords.longitude}; btn.classList.add("on"); setSort("near"); drawShops(); },
+    () => { $("geo").textContent = "Location allow pannunga (HTTPS site-la dhaan velai seiyum)"; setSort("auto"); },
+    {timeout:10000});
+}
+$("near").onclick = toggleNear;
+
+$("sort").onchange = e => {
+  const v = e.target.value;
+  if (v === "near"){ if (here) return drawShops(); return toggleNear(); }
+  cheap = v === "cheap"; $("cheap").classList.toggle("on", cheap);
+  if (here){ here = null; $("near").classList.remove("on"); }
+  sortBy = v; drawShops();
+};
+
+function setView(g){
+  grid = g; write("shopview", g ? "grid" : "list");
+  $("vlist").classList.toggle("on", !g); $("vgrid").classList.toggle("on", g);
+  $("vlist").setAttribute("aria-pressed", !g); $("vgrid").setAttribute("aria-pressed", g);
+  drawShops();
+}
+$("vlist").onclick = () => setView(false);
+$("vgrid").onclick = () => setView(true);
+grid = read("shopview") === "grid";
+$("vlist").classList.toggle("on", !grid); $("vgrid").classList.toggle("on", grid);
+setInterval(() => { if (!document.hidden && location.hash !== "#coupons") refresh(); }, 15000);
+show(location.hash.slice(1));
+</script>
+<script src="/ads.js"></script>
+</body>
+</html>

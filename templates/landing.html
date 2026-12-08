@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>printq - Xerox shop-ku online print orders</title>
+<meta name="description" content="printq: QR scan pannunga, file anuppunga, token vaanguinga. Xerox kadaikku online print orders.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c8ff3d'/%3E%3Ccircle cx='21' cy='21' r='9' fill='none' stroke='%2312143a' stroke-width='5'/%3E%3Cpath d='M30 12v25h8' fill='none' stroke='%2312143a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0e26;--panel:#151a3d;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;--ink:#12143a;--red:#ff5d6c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px}
+a{color:inherit}
+section[id],div[id]{scroll-margin-top:16px}
+
+/* header + logo */
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:38px;height:38px;flex:none}
+.logo span{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.logo span i{font-style:normal;color:var(--lime)}
+header nav{display:flex;align-items:center;gap:6px}
+header nav a{font-size:14px;font-weight:700;text-decoration:none;border-radius:99px;padding:8px 12px;white-space:nowrap;color:var(--dim)}
+header nav a:hover{color:var(--txt)}
+header nav a.pill{border:1px solid var(--line);color:var(--txt);padding:8px 14px}
+.nl{display:none}
+@media(min-width:700px){.nl{display:inline-block}}
+
+.hero{display:grid;gap:28px;padding:20px 0 40px;align-items:center}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.1}
+h1 span{color:var(--lime)}
+.hero p{color:var(--dim);margin:14px 0 20px;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;background:var(--lime);color:var(--ink);font:900 16px system-ui;text-decoration:none;border:0;border-radius:14px;padding:14px 22px;cursor:pointer}
+.btn.ghost{background:none;color:var(--txt);border:1px solid var(--line)}
+.stats{display:flex;gap:28px;margin-top:24px}
+.stats b{display:block;font-size:30px;color:var(--lime)}
+.stats small{color:var(--dim)}
+.printer{max-width:300px;width:100%;margin:0 auto}
+.slot{height:14px;background:#000;border-radius:9px;position:relative;z-index:2}
+.out{overflow:hidden;margin:-7px 14px 0;padding-bottom:14px}
+.ticket{background:#fff;color:var(--ink);text-align:center;padding:30px 16px 24px;border-radius:0 0 18px 18px;animation:feed 6s ease-in-out infinite}
+.ticket strong{display:block;font:900 46px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.ticket em{display:inline-block;background:var(--lime);border-radius:99px;padding:5px 14px;font-style:normal;font-weight:800}
+@keyframes feed{0%{transform:translateY(-100%)}30%,90%{transform:none}100%{transform:translateY(-100%)}}
+section{padding:30px 0}
+h2{font-size:27px;margin-bottom:16px}
+h2 small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{color:var(--dim);font-size:14px}
+.num{display:inline-block;background:var(--lime);color:var(--ink);font-weight:900;border-radius:10px;padding:2px 12px;margin-bottom:10px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;max-width:560px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;font:16px system-ui;color:var(--txt);background:#0f1332;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:5px}
+.bad input{border-color:var(--red)}
+.msg{display:block;color:var(--red);margin-top:4px}
+.trap{position:absolute;left:-9999px}
+.ok{background:var(--lime);color:var(--ink);border-radius:18px;padding:22px;max-width:560px;font-weight:700}
+
+/* help / about / terms */
+.sec-line{border-top:1px solid var(--line)}
+.lead{color:var(--dim);max-width:640px;margin:-6px 0 18px}
+.faq{display:grid;gap:10px;max-width:720px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--lime);font-size:22px;line-height:1;flex:none;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p,details li{color:var(--dim);font-size:14.5px}
+details p{padding-bottom:14px}
+details ul{padding:0 0 14px 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs a{font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:var(--dim)}
+.tabs a:hover{color:var(--txt);border-color:var(--lime)}
+.about{display:grid;gap:14px;max-width:720px}
+.about p{color:var(--dim)}
+.about p b{color:var(--txt)}
+.legal{max-width:720px;display:grid;gap:18px}
+.legal h3{font-size:16px;margin-bottom:4px}
+.legal p,.legal li{color:var(--dim);font-size:14.5px}
+.legal ul{padding-left:20px;margin-top:4px}
+.updated{font-size:12px;color:var(--dim);margin-bottom:16px}
+.contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.contact a{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-decoration:none;font-size:14px;font-weight:700}
+.contact a small{display:block;font-weight:400;color:var(--dim)}
+
+footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--dim);font-size:13px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px}
+.foot .logo svg{width:28px;height:28px}
+.foot .logo span{font-size:20px;color:var(--txt)}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--txt)}
+.copy{margin-top:16px}
+.top{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:99px;background:var(--lime);color:var(--ink);font:900 20px system-ui;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 20px #0008}
+@media(min-width:760px){.hero{grid-template-columns:1.3fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- printq logo: lime badge, "q" whose bowl is the print token and whose tail is the paper coming out -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="pq-mark" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#c8ff3d"/>
+    <circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/>
+    <circle cx="21" cy="21" r="2.4" fill="#12143a"/>
+    <path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<div class="wrap" id="top">
+  <header>
+    <a class="logo" href="/" aria-label="printq home">
+      <svg role="img" aria-hidden="true"><use href="#pq-mark"/></svg>
+      <span>print<i>q</i></span>
+    </a>
+    <nav aria-label="Main">
+      <a class="nl" href="#how">Eppadi</a>
+      <a class="nl" href="#help">Help</a>
+      <a class="nl" href="#about">About</a>
+      <a class="nl" href="#terms">Terms</a>
+      <a class="pill" href="/login">Shop login</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Unga xerox kadaiku <span>online orders</span></h1>
+      <p>Customer QR scan panni file anuppuvaar. Token varum, print aagum. WhatsApp-la file thedura velai illa.</p>
+      <div class="btns">
+        <a class="btn" href="#join">Shop-a serkkunga</a>
+        <a class="btn ghost" href="/shops">Print panna shop thedunga</a>
+      </div>
+      <div class="stats">
+        <div><b>{{ ltotal }}</b><small>Shops</small></div>
+        <div><b>{{ lopen }}</b><small>Ippo open</small></div>
+      </div>
+    </div>
+    <div class="printer" aria-hidden="true">
+      <div class="slot"></div>
+      <div class="out"><div class="ticket"><small>UNGA TOKEN</small><strong>A3F2C1</strong><em>Ready!</em></div></div>
+    </div>
+  </div>
+
+  <div data-ad="landing"></div>
+
+  <section id="how">
+    <h2>Eppadi velai seiyum</h2>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>QR scan</h3><p>Kadaila irukkura QR-a customer phone-la scan pannuvaar. App install venaam.</p></div>
+      <div class="card"><span class="num">2</span><h3>File upload</h3><p>PDF, photo anuppi, colour / copies select pannuvaar. Vilai udane theriyum.</p></div>
+      <div class="card"><span class="num">3</span><h3>Token, print</h3><p>Token varum. Ready aanadhum counter-la kaatti vaangikkuvaar.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kadaikku enna kidaikkum</h2>
+    <div class="grid">
+      <div class="card"><h3>Auto print</h3><p>Kadaila irundhu varra orders thaana print aagum (venumna on pannalaam).</p></div>
+      <div class="card"><h3>ID card, passport photo</h3><p>Front-back ore page, passport sheet ellaam ready-a varum.</p></div>
+      <div class="card"><h3>Unga rate</h3><p>B&amp;W, colour, bulk, binding vilai neengale set pannalaam.</p></div>
+      <div class="card"><h3>Printer alert</h3><p>Paper illa, jam aana udane theriyum.</p></div>
+    </div>
+  </section>
+
+  <section id="join">
+    <h2>Unga shop-a serkkunga</h2>
+    {% if sent %}
+      <div class="ok" role="status">Request vandhuduchu! Naanga seekiram call pannuvom.</div>
+    {% else %}
+      <form method="post" action="/join#join">
+        {% if errors.form %}<p class="msg" role="alert">{{ errors.form }}</p>{% endif %}
+        {% for k, label, max, extra in [
+            ("shop_name", "Shop peru *", 60, "required"),
+            ("owner", "Unga peru *", 50, "required"),
+            ("phone", "Mobile number *", 20, "required"),
+            ("area", "Area / ooru *", 80, "required"),
+            ("address", "Address", 150, "")] %}
+          <label class="{{ 'bad' if errors.get(k) }}">{{ label }}
+            <input name="{{ k }}" maxlength="{{ max }}" value="{{ form.get(k, '') }}" {{ extra }} {% if k == 'phone' %}type="tel" inputmode="tel"{% endif %}>
+            {% if errors.get(k) %}<span class="msg">{{ errors.get(k) }}</span>{% endif %}
+          </label>
+        {% endfor %}
+        <label>Printer
+          <select name="printer"><option value="">Select pannunga</option>
+            {% for p in printers %}<option {{ 'selected' if form.get('printer') == p }}>{{ p }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Dhinamum evlo orders
+          <select name="daily"><option value="">Select pannunga</option>
+            {% for d in daily %}<option {{ 'selected' if form.get('daily') == d }}>{{ d }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Message
+          <textarea name="message" rows="3" maxlength="300">{{ form.get('message', '') }}</textarea>
+        </label>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">Request anuppu</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <div data-ad="bottom"></div>
+
+  <!-- ============ HELP ============ -->
+  <section id="help" class="sec-line">
+    <h2><small>Help</small>Udhavi &amp; kelvigal</h2>
+    <p class="lead">Adikkadi ketkura kelvigalukku pathil. Inum doubt irundha kezhe contact pannunga.</p>
+
+    <div class="tabs" aria-label="Help topics">
+      <a href="#help-customer">Customer</a>
+      <a href="#help-shop">Shop owner</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+    <div class="faq" id="help-customer">
+      <details>
+        <summary>Print panna account venuma?</summary>
+        <p>Venaam. Kadaila irukkura QR-a scan pannunga, file upload pannunga, colour / copies select pannunga. Token varum, avlo dhaan.</p>
+      </details>
+      <details>
+        <summary>Entha file types anuppalaam?</summary>
+        <p>PDF, photo (JPG / PNG) anuppalaam. Word file-a irundha PDF-a maathi anuppunga, appo layout maaraama print aagum.</p>
+      </details>
+      <details>
+        <summary>Vilai eppadi theriyum?</summary>
+        <p>Pages, colour, copies select pannadhum antha shop-oda rate-padi vilai udane kaatum. Final amount-a counter-la shop-la kudukkanum.</p>
+      </details>
+      <details>
+        <summary>Token vandhuduchu, adhuku apram enna?</summary>
+        <p>Shop-la ready aanadhum status maarum. Counter-la token number kaatti, print-a vaangikkonga, pay pannunga.</p>
+      </details>
+      <details>
+        <summary>Thappa file anuppiten, enna pannalaam?</summary>
+        <p>Print aagarathukku munnadi shop-a udane contact pannunga. Print aagiduchu na maathrathu kashtam.</p>
+      </details>
+    </div>
+
+    <div class="faq" id="help-shop" style="margin-top:10px">
+      <details>
+        <summary>Shop-a eppadi serkkarathu?</summary>
+        <p>Mela irukkura "Unga shop-a serkkunga" form-a fill pannunga. Naanga call panni details confirm panni, QR kudupom.</p>
+      </details>
+      <details>
+        <summary>Auto print-a on / off pannalaama?</summary>
+        <p>Aamaam. Shop login-la settings-la auto print-a venumna on pannikkalaam, illana neengale approve panni print pannalaam.</p>
+      </details>
+      <details>
+        <summary>Rate-a naan set pannalaama?</summary>
+        <p>Aamaam. B&amp;W, colour, bulk, binding ellaathukkum unga rate neengale set pannalaam.</p>
+      </details>
+      <details>
+        <summary>Printer-la paper illa / jam aana?</summary>
+        <p>Printer alert varum, so customer-ku wrong estimate kudukkama irukkalaam. Sari aanadhum order-a continue pannalaam.</p>
+      </details>
+      <details>
+        <summary>Login panna mudiyala, password marandhuten</summary>
+        <p>Contact section-la irukkura number / email-la ungal shop peru, mobile number sollunga. Naanga help pannuvom.</p>
+      </details>
+    </div>
+
+    <div id="contact" style="margin-top:22px">
+      <h3 style="font-size:17px">Contact</h3>
+      <div class="contact">
+        <a href="mailto:{{ support_email|default('support@printq.in') }}"><small>Email</small>{{ support_email|default('support@printq.in') }}</a>
+        {% if support_phone %}<a href="tel:{{ support_phone }}"><small>Call / WhatsApp</small>{{ support_phone }}</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="sec-line">
+    <h2><small>About</small>printq patri</h2>
+    <div class="about">
+      <p><b>printq</b> oru simple idea-la start aachu: xerox kadaila "WhatsApp-la anuppuren, ennoda number-ku anuppu" nu file thedura velai, kootam, wait panra neram ellaam kuraikkanum.</p>
+      <p>Customer QR scan panni file anuppuvaar, shop-ku order thaana varum, token kudukkum. <b>Kadaikaranukku</b> neram migum, <b>customer-ku</b> wait panra nerame illa.</p>
+      <p>Chinna kadai, college pakkam irukkura xerox shop, ID card / passport photo kadai ellaarukkum idhu velai seiyum maathiri design pannirukkom.</p>
+    </div>
+    <div class="grid" style="margin-top:18px;max-width:720px">
+      <div class="card"><h3>Easy</h3><p>App install illa, login illa. QR scan, upload, mudinjuchu.</p></div>
+      <div class="card"><h3>Fast</h3><p>Order udane shop-ku varum. Auto print option irukku.</p></div>
+      <div class="card"><h3>Local</h3><p>Ungal area-la irukkura shops-oda direct-a connect aagalam.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ TERMS & PRIVACY ============ -->
+  <section id="terms" class="sec-line">
+    <h2><small>Legal</small>Terms &amp; Conditions</h2>
+    <p class="updated">Last updated: December 2026</p>
+
+    <div class="legal">
+      <div>
+        <h3>1. Service patri</h3>
+        <p>printq oru online platform. Customer-um xerox shop-um order anuppa, edukka use pannikkalaam. printq print panra service-a kudukkaradhu illa. Print panradhu antha shop dhaan.</p>
+      </div>
+      <div>
+        <h3>2. Customer-oda poruppu</h3>
+        <ul>
+          <li>Neengal upload panra file-ku neengale poruppu.</li>
+          <li>Illegal, mosadi, copyright-a meerura, anumadhi illaadha content-a anuppakoodathu.</li>
+          <li>Pages, colour, copies sariya select pannunga. Print aagiduchu na maathrathu kashtam.</li>
+          <li>ID card, certificate madhiri documents-a unga sonthama use panna maathram print pannunga.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>3. Shop-oda poruppu</h3>
+        <ul>
+          <li>Shop-oda details (peru, mobile, address) unmaiyaanadha irukkanum.</li>
+          <li>Neengal set panra rate-padi customer-ku bill panrathu unga poruppu.</li>
+          <li>Customer files-a print panna maathram use pannunga. Kopi vechikkoradhu, share panradhu, thappa use panradhu kudaadhu.</li>
+          <li>Rules-a meerina shop-a nikkuvadhukku printq-ku urimai undu.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>4. Vilai &amp; payment</h3>
+        <p>Vilai ovvoru shop-um set pannadhu. Payment customer-um shop-um naduvula nadakkum. Illa vera method shop sonna adhu apdi. Idhula printq-ku payment poruppu illa, adhukku printq commission edukkaradhu enraal adhu thani-ya therivikkapadum.</p>
+      </div>
+      <div>
+        <h3>5. Print quality &amp; delay</h3>
+        <p>Printer, paper, internet maathiri vishayangalaala print-la delay illa slight difference varalaam. Idhukku printq poruppu allaa. Prechanai irundha shop-a direct-a contact pannunga.</p>
+      </div>
+      <div>
+        <h3>6. Privacy &amp; files</h3>
+        <ul>
+          <li>Neengal anuppura file print panradhukku maathram use aagum, vera edhukkum illa.</li>
+          <li>Order mudinja piragu files konja naal kalichu thaana azhikkapadum.</li>
+          <li>Mobile number, peru ellaam order-a nadathavum shop-ku therivikkavum maathram use aagum. Vera yaarukkum vikkamattom.</li>
+          <li>Romba sensitive documents-a (bank, Aadhaar) anuppum munnadi yosichi anuppunga.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>7. Ads</h3>
+        <p>Intha site-la vilambarangal kaatalam. Antha vilambarangal-oda content-ku antha advertiser dhaan poruppu.</p>
+      </div>
+      <div>
+        <h3>8. Maatrangal</h3>
+        <p>Intha terms-a thevai-ku thagundha maathiri maathikkalaam. Maatram vandhaal indha page-la update aagum. Thodarndhu use panna, pudhu terms-a othukkarathaa artham.</p>
+      </div>
+      <div>
+        <h3>9. Contact</h3>
+        <p>Terms patri kelvigal irundha <a href="#contact" style="color:var(--lime)">Contact</a> section-la irukkura email-ku anuppunga.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <a class="logo" href="/" aria-label="printq home">
+        <svg role="img" aria-hidden="true"><use href="#pq-mark"/></svg>
+        <span>print<i>q</i></span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="#how">Eppadi velai seiyum</a>
+        <a href="/shops">Shops</a>
+        <a href="#help">Help</a>
+        <a href="#about">About</a>
+        <a href="#terms">Terms &amp; Privacy</a>
+        <a href="#contact">Contact</a>
+        <a href="/login">Shop login</a>
+      </nav>
+    </div>
+    <p class="copy">&copy; 2026 printq. Ellaa urimaiyum paadhukaakkapattadhu.</p>
+  </footer>
+</div>
+
+<a class="top" href="#top" aria-label="Mele pogu">&uarr;</a>
+<script src="/ads.js"></script>
+</body>
+</html>

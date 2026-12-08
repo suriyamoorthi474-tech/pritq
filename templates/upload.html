@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c8ff3d'/%3E%3Ccircle cx='21' cy='21' r='9' fill='none' stroke='%2312143a' stroke-width='5'/%3E%3Cpath d='M30 12v25h8' fill='none' stroke='%2312143a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>{{ shop.name }} - Print</title>
+<style>
+:root{--bg:#0b0e26;--panel:#151a3d;--panel2:#1b2150;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;
+  --cd:#fff;--ink:#12143a;--mut:#575e82;--ln:#d5daee;--red:#ff5d6c;--amber:#ffb53d;
+  --grad:linear-gradient(135deg,#e2ff6e,#b6f53a 55%,#8fe84a);--glow:0 8px 24px #c8ff3d40}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);padding:0 0 250px;
+  background:radial-gradient(900px 520px at 90% -8%,#3b40aa88,transparent 62%),radial-gradient(700px 520px at -12% 28%,#7a2fb844,transparent 62%),radial-gradient(600px 400px at 60% 105%,#1f8fa633,transparent 60%),var(--bg);
+  background-attachment:fixed}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+button:active:not(:disabled){transform:scale(.96)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;margin:0 -14px;padding:12px 14px;
+  background:#0b0e26cc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}
+h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+#back{width:42px;height:42px;flex:none;border-radius:14px;background:var(--grad);color:var(--ink);font-size:20px;font-weight:900;box-shadow:var(--glow)}
+.badge{font-size:12px;font-weight:800;padding:6px 12px;border-radius:99px;background:var(--grad);color:var(--ink);white-space:nowrap;animation:ping 2s infinite}
+.badge.off{background:var(--red);color:#fff;animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 #c8ff3d88}70%,100%{box-shadow:0 0 0 9px #c8ff3d00}}
+.tabs{display:flex;gap:8px;margin:12px 0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;color:var(--dim);font-size:13px;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:99px;background:#ffffff0a;border:1px solid #ffffff12}
+.tabs a:hover{color:var(--txt);border-color:var(--lime)}
+.alert{display:flex;gap:8px;background:linear-gradient(135deg,#ff5d6c,#e0334a);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14px;box-shadow:0 8px 20px #ff5d6c40}
+.alert::before{content:"\26A0"}
+
+/* cards + generic */
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 10px 30px #0004}
+.card h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.card.plain{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.lbl{font-size:13px;font-weight:600;color:var(--dim);margin:6px 0 8px;display:block}
+.step-h{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;margin:26px 0 12px}
+.step-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.step-h b{width:32px;height:32px;border-radius:12px;background:var(--grad);color:var(--ink);display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:var(--glow)}
+
+/* segmented controls */
+.seg{display:flex;gap:6px;background:#0f1332;border:1px solid var(--line);padding:5px;border-radius:16px;margin-bottom:12px}
+.seg button{flex:1;padding:11px 6px;border-radius:12px;font-weight:700;font-size:14px;color:var(--dim)}
+.seg button:hover:not(:disabled):not(.on){color:var(--txt);background:#ffffff0c}
+.seg button.on{background:var(--grad);color:var(--ink);box-shadow:var(--glow)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg[data-key="mode"],.seg[data-key="color"],.seg[data-key="place"],.seg[data-key="nup"],.seg[data-key="pcount"]{background:none;border:0;padding:0;gap:10px}
+.seg[data-key="mode"] button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 4px;font-size:13px}
+.seg[data-key="mode"] i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:16px;background:#ffffff12;font-style:normal;font-size:24px;transition:.2s}
+.seg[data-key="mode"] button.on{background:var(--grad);color:var(--ink);border-color:transparent;box-shadow:var(--glow)}
+.seg[data-key="mode"] button.on i{background:#12143a22;transform:translateY(-2px) scale(1.08)}
+.seg[data-key="color"] button{padding:20px 6px;border-radius:18px;font-size:17px;font-weight:800;border:3px solid transparent;color:var(--ink)}
+.seg[data-key="color"] button[data-v="bw"]{background:linear-gradient(135deg,#fff 50%,#b9bfda 50%)}
+.seg[data-key="color"] button[data-v="color"]{background:linear-gradient(110deg,#9fe8ff,#ff9ecb,#ffd166)}
+.seg[data-key="color"] button.on{border-color:var(--lime);box-shadow:0 0 0 3px #c8ff3d66,var(--glow)}
+.seg[data-key="color"] button:not(.on){opacity:.7}
+.seg[data-key="sides"],.seg[data-key="orient"]{border-radius:99px}
+.seg[data-key="sides"] button,.seg[data-key="orient"] button{border-radius:99px}
+.seg[data-key="nup"] button,.seg[data-key="pcount"] button{background:var(--panel);border:2px solid var(--line);font-size:20px;font-weight:800;border-radius:16px}
+.seg[data-key="nup"] button.on,.seg[data-key="pcount"] button.on{background:#c8ff3d1c;border-color:var(--lime);color:var(--lime);box-shadow:none}
+.seg[data-key="place"] button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px 6px;font-weight:800}
+.seg[data-key="place"] button::before{font-size:28px}
+.seg[data-key="place"] button[data-v="shop"]::before{content:"\1F3EA"}
+.seg[data-key="place"] button[data-v="home"]::before{content:"\1F3E0"}
+.seg[data-key="place"] button.on{background:var(--grad);border-color:transparent}
+
+/* upload */
+.drop{display:block;background:linear-gradient(160deg,#fff,#e9edff);color:var(--ink);border:3px dashed #5b63c9;border-radius:24px;padding:26px 14px;margin:4px 0;text-align:center;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 0 0 6px #ffffff14,0 16px 40px #0006;transition:.2s}
+.drop::before{content:"\1F4C4";display:block;font-size:38px;margin-bottom:4px;animation:float 3s ease-in-out infinite}
+.drop:hover{transform:translateY(-2px);border-color:var(--ink)}
+.drop small{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:4px}
+@keyframes float{50%{transform:translateY(-6px)}}
+.drop input,.slot input{position:absolute;opacity:0;width:1px;height:1px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{background:var(--panel);border:2px dashed var(--line);border-radius:18px;padding:20px 8px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;overflow-wrap:anywhere;transition:.2s}
+.slot:hover{border-color:var(--lime)}
+.slot.has{border-style:solid;border-color:var(--lime);background:#c8ff3d14;color:var(--lime)}
+.file{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px;background:#ffffff08;border:1px solid var(--line);border-radius:16px;margin-top:10px;transition:.2s}
+.file.sel{border-color:var(--lime);background:#c8ff3d12}
+.file b{font-size:14px;overflow-wrap:anywhere}
+.file small{display:block;color:var(--dim)}
+.file small.bad{color:var(--red)}
+.file button{width:30px;height:30px;border-radius:50%;background:#ffffff12;color:var(--dim)}
+.file button:hover{background:var(--red);color:#fff}
+.file .row{grid-column:1/-1;display:flex;gap:8px}
+.file select,.file .row input{background:#0f1332;border:1px solid var(--line);border-radius:10px;padding:7px;font-size:13px}
+.file .row input{width:76px}
+
+/* live preview */
+.card.spot{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a4194,#171c47 72%);border:1px solid #ffffff1a;border-radius:30px 30px 30px 8px;margin-top:16px;box-shadow:0 20px 50px #0007}
+.card.spot::before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/18px 18px;pointer-events:none}
+.card.spot>*{position:relative}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;height:280px}
+.stage::after{content:"";position:absolute;bottom:14px;left:50%;width:210px;height:22px;transform:translateX(-50%);background:radial-gradient(#0009,transparent 70%);filter:blur(4px)}
+.stack{position:relative;z-index:1;width:170px;height:240px;transition:width .25s,height .25s}
+.stack.land{width:240px;height:170px}
+.under{position:absolute;inset:0;background:#dfe2f2;border-radius:5px;box-shadow:0 1px 4px #0007}
+.sheet{position:absolute;inset:0;background:#fff;border-radius:5px;box-shadow:0 14px 34px #000a;display:grid;gap:5px;padding:8px}
+.sheet.n2{grid-template-columns:1fr 1fr}
+.sheet.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cell{min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cell img{max-width:100%;max-height:100%;object-fit:contain}
+.lines{width:100%;height:100%;background:repeating-linear-gradient(#c9cde0 0 3px,transparent 3px 11px)}
+.bw .cell{filter:grayscale(1)}
+.bw .cell .lines{background:repeating-linear-gradient(#aaa 0 3px,transparent 3px 11px)}
+.sheet.dup::after{content:"2 SIDE";position:absolute;right:0;bottom:0;background:var(--ink);color:var(--lime);font-size:10px;font-weight:800;padding:5px 8px;border-radius:10px 0 5px 0}
+.count{text-align:center;color:var(--dim);font-size:14px}
+.count b{color:var(--lime);font-size:22px}
+
+/* options */
+.step{display:flex;align-items:center;justify-content:space-between;background:#fff;color:var(--ink);border-radius:99px;padding:6px 6px 6px 22px;font-weight:800;margin-bottom:12px;box-shadow:0 8px 20px #0003}
+.step div{display:flex;align-items:center;gap:14px}
+.step button{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--lime);font-size:22px}
+.step b{font-size:22px;min-width:28px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:#ffffff08;border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700}
+.chip:hover{border-color:var(--lime)}
+.chip.on{background:#c8ff3d1c;border-color:var(--lime);color:var(--lime)}
+.field{width:100%;background:#0f1332;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:0;border-color:var(--lime);box-shadow:0 0 0 3px #c8ff3d33}
+.field::placeholder{color:#9aa1cf99}
+.ticketin{background:linear-gradient(135deg,#ffd166,#ffbf47);color:var(--ink);border:2px dashed var(--ink);font-weight:800;letter-spacing:.06em}
+.ticketin::placeholder{color:#12143a99;letter-spacing:0}
+.rate{border-top:2px dashed var(--ln);margin-top:14px;padding-top:12px;font-weight:800}
+#stars button{font-size:36px;color:#b9bfda;padding:2px 5px}
+#stars button.on{color:#f5a300}
+#stars button:hover:not(:disabled){transform:scale(1.2)}
+.express{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:20px;padding:14px;margin-bottom:12px;color:#fff;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(-45deg,#ffb53d 0 10px,#12143a 10px 20px) border-box;border:4px solid transparent}
+.express i{font-style:normal;font-size:28px;width:50px;height:50px;flex:none;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center}
+.express span{flex:1;min-width:0}
+.express b{display:block;font-size:16px;letter-spacing:.06em;color:var(--amber)}
+.express small{display:block;color:var(--dim);font-size:12px}
+.express em{font-style:normal;font-weight:900;white-space:nowrap;border:2px solid var(--amber);border-radius:99px;padding:6px 11px;color:var(--amber)}
+.express.on{color:var(--ink);background:linear-gradient(var(--amber),var(--amber)) padding-box,repeating-linear-gradient(-45deg,#ffb53d 0 10px,#12143a 10px 20px) border-box}
+.express.on i{background:var(--ink)}
+.express.on b,.express.on small{color:var(--ink)}
+.express.on em{background:var(--ink);border-color:var(--ink)}
+.fast{display:inline-block;background:var(--amber);border-radius:99px;padding:4px 14px;font-size:12px;font-weight:900;margin-bottom:6px}
+
+/* bill bar (receipt) */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5}
+.roll{position:relative;max-width:480px;margin:8px auto 0;background:var(--cd);color:var(--ink);border-radius:0;padding:4px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a}
+.roll::before{content:"";position:absolute;left:0;right:0;top:-9px;height:10px;background:conic-gradient(from 135deg at top,#0000,var(--cd) 1deg 90deg,#0000 91deg) 50% 0/16px 100%}
+.pull{display:block;width:100%;color:var(--mut);font-size:11px;letter-spacing:.14em;font-weight:800;padding:8px 4px 6px}
+.bill{font-family:ui-monospace,Consolas,monospace;font-size:13px;max-height:34vh;overflow:auto;border-bottom:2px dashed var(--ln);padding-bottom:8px;margin-bottom:8px}
+.bill p{display:flex;justify-content:space-between;gap:10px;padding:3px 0;overflow-wrap:anywhere}
+.bill p:last-child{font-weight:900;font-size:15px;border-top:2px solid var(--ink);margin-top:4px;padding-top:6px}
+.pay{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pay strong{font-size:32px;line-height:1}
+.pay strong::before{content:"TOTAL";display:block;font-size:10px;letter-spacing:.16em;color:var(--mut);margin-bottom:2px}
+.go{flex:1;max-width:240px;background:var(--grad);color:var(--ink);font-weight:900;font-size:16px;border-radius:16px;padding:16px;border:2px solid var(--ink);text-align:center;text-decoration:none;display:block;box-shadow:0 5px 0 var(--ink);transition:.12s}
+.go:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go:disabled{opacity:.4;box-shadow:0 5px 0 #12143a66;filter:grayscale(.6)}
+.split{font-size:13px;margin-bottom:6px}
+.bill:not([hidden]) ~ .split{display:none}
+.split p{display:flex;justify-content:space-between;color:var(--mut);font-weight:700}
+.err{color:#c2172b;font-size:13px;font-weight:700;margin-bottom:6px}
+.err:empty{display:none}
+
+/* token ticket */
+.slotline{height:12px;background:#000;border-radius:9px;position:relative;z-index:2;box-shadow:0 4px 16px #0008}
+.out{overflow:hidden;margin:-5px 10px 12px;padding-bottom:8px}
+.ticket{background:linear-gradient(#fff,#f1f3ff);color:var(--ink);text-align:center;padding:26px 16px 22px;border-radius:0 0 22px 22px;box-shadow:0 14px 34px #0006}
+.ticket.print{animation:feed 1.6s steps(16) both}
+@keyframes feed{from{transform:translateY(-100%)}to{transform:none}}
+.token{font:900 56px ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:6px 0;border-top:2px dashed var(--ln);border-bottom:2px dashed var(--ln);margin:6px 0}
+.state{display:inline-block;margin:10px 0 6px;padding:7px 16px;border-radius:99px;font-weight:800;background:var(--amber)}
+.state.queued,.state.printing{background:#5db2ff}
+.state.ready,.state.delivered{background:var(--grad)}
+.state.failed,.state.cancelled{background:var(--red);color:#fff}
+.state.ready{animation:ping 1.6s infinite}
+.queue{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--ln)}
+.dot.me{background:var(--lime);border:3px solid var(--ink);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.3)}}
+.warn{background:#fff3d6;border-radius:12px;padding:10px;font-size:13px;margin-top:8px}
+.link{display:block;width:100%;text-align:center;color:var(--dim);font-weight:700;padding:14px;text-decoration:underline}
+.scratch{position:relative;background:linear-gradient(135deg,#fff,#eef1ff);color:var(--ink);border-radius:20px;padding:18px;text-align:center;margin-bottom:12px;min-height:130px;box-shadow:0 10px 26px #0005;border:3px dashed #5b63c9}
+.scratch canvas{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);border-radius:20px;touch-action:none}
+.code{font:900 26px ui-monospace,Consolas,monospace;margin:6px 0;overflow-wrap:anywhere}
+
+/* brand */
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px 0 6px;color:var(--dim);font-size:12px;font-weight:700}
+.brand svg{width:22px;height:22px}
+.brand b{color:var(--txt);font-size:14px}
+.brand i{font-style:normal;color:var(--lime)}
+
+/* entrance */
+#order>*,#track>*{animation:rise .5s both}
+#order>*:nth-child(2){animation-delay:.04s}#order>*:nth-child(3){animation-delay:.08s}#order>*:nth-child(4){animation-delay:.12s}#order>*:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-base="{{ base }}" data-upi="{{ shop.upi_id or '' }}" data-name="{{ shop.name }}">
+<div class="wrap">
+  <header><button id="back" type="button" aria-label="Back">&larr;</button><h1>{{ shop.name }}</h1><span class="badge" id="badge">...</span></header>
+  <nav class="tabs"><a href="/shops#shops">Shops</a><a href="/shops#orders">My orders</a><a href="/shops#coupons">Coupons</a></nav>
+  <div class="alert" id="problem" hidden></div>
+
+  <main id="order">
+    <button class="chip on" id="resume" hidden style="margin-bottom:10px"></button>
+    <div data-ad="upload"></div>
+    <div class="seg" data-key="mode">
+      <button data-v="normal"><i>&#128196;</i>Document</button><button data-v="id"><i>&#129706;</i>ID card</button><button data-v="passport"><i>&#128247;</i>Passport</button>
+    </div>
+
+    <h3 class="step-h"><b>1</b>File podunga</h3>
+    <section class="card plain">
+      <div id="docPick">
+        <label class="drop">+ File serkkavum<small>PDF, JPG, PNG (max 20 files, 25 MB)</small>
+          <input type="file" id="files" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+        <div id="list"></div>
+      </div>
+      <div class="slots" id="slots" hidden></div>
+    </section>
+
+    <section class="card spot">
+      <h2>Live preview</h2>
+      <div class="stage"><div class="stack" id="stack"></div></div>
+      <p class="count" id="sheets">File serthaa inga theriyum</p>
+    </section>
+
+    <h3 class="step-h"><b>2</b>Eppadi print pannanum</h3>
+    <section class="card plain">
+      <button class="chip" id="last" hidden style="margin-bottom:10px">&#8635; Pona thadava maadhiriye</button>
+      <div class="seg" data-key="color"><button data-v="bw">B&amp;W</button><button data-v="color">Colour</button></div>
+      <div id="docOpts">
+        <div class="seg" data-key="sides"><button data-v="single">Single side</button><button data-v="double">Double side</button></div>
+        <span class="lbl">Oru sheet-la evlo pages</span>
+        <div class="seg" data-key="nup"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div>
+        <span class="lbl">Orientation</span>
+        <div class="seg" data-key="orient"><button data-v="auto">Auto</button><button data-v="portrait">Portrait</button><button data-v="landscape">Landscape</button></div>
+        <input class="field" id="range" placeholder="Page range (ex: 1-3,5) - kaali = ellaam" inputmode="text">
+      </div>
+      <div id="passOpts" hidden>
+        <span class="lbl">35 x 45 mm photos, oru sheet-la</span>
+        <div class="seg" data-key="pcount"><button data-v="8">8</button><button data-v="16">16</button><button data-v="32">32</button></div>
+      </div>
+      <div class="step"><span>Copies</span><div><button id="minus" aria-label="Kammi">&minus;</button><b id="copies">1</b><button id="plus" aria-label="Adhigam">+</button></div></div>
+      <div class="chips" id="extras"></div>
+      <button type="button" class="express" id="express" aria-pressed="false" hidden>
+        <i>&#9889;</i>
+        <span><b>EXPRESS PRINT</b><small>Queue-la ungaludhu munnadi pogum</small></span>
+        <em id="expressFee"></em>
+      </button>
+      <input class="field" id="note" maxlength="150" placeholder="Shop-ku note (optional)">
+      <input class="field ticketin" id="coupon" maxlength="12" placeholder="Coupon code" autocapitalize="characters">
+    </section>
+
+    <h3 class="step-h"><b>3</b>Neenga ippo enga irukkeenga?</h3>
+    <section class="card plain">
+      <div class="seg" data-key="place" style="margin:0"><button data-v="shop">Kadaila</button><button data-v="home">Veliya / veetla</button></div>
+    </section>
+    <div data-ad="bottom"></div>
+    <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Powered by <b>print<i>q</i></b></span></div>
+  </main>
+
+  <main id="track" hidden>
+    <div class="slotline"></div>
+    <div class="out"><div class="ticket" id="ticket">
+      <div class="fast" id="fast" hidden>&#9889; EXPRESS</div><br>
+      <small>UNGA TOKEN</small>
+      <div class="token" id="tk"></div>
+      <div class="state" id="state"></div>
+      <p id="info"></p>
+      <div class="queue" id="queue"></div>
+      <p><b id="amount"></b></p>
+      <div class="warn" id="warn" hidden></div>
+      <div class="rate" id="rate" hidden><p id="rateText"></p><div id="stars"></div></div>
+      <a class="go" id="upi" style="margin:12px auto 0" hidden>UPI-la pay pannunga</a>
+    </div></div>
+    <div id="coupons"></div>
+    <div data-ad="wait"></div>
+    <button class="link" id="cancel" hidden>Order cancel</button>
+    <button class="link" id="again">+ Pudhu order</button>
+  </main>
+</div>
+
+<div class="bar" id="bar"><div class="roll">
+  <button class="pull" id="pull" aria-expanded="false">&#9650; BILL PAARKKA</button>
+  <div class="bill" id="bill" hidden></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="split" id="split" hidden></div>
+  <div class="pay"><strong id="total">&#8377;0</strong><button class="go" id="send" disabled>Print-ku anuppu</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const BASE = document.body.dataset.base, UPI = document.body.dataset.upi, SHOP = document.body.dataset.name;
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(BASE + k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(BASE + k, JSON.stringify(v)); } catch(e){} }
+};
+const S = {mode:"normal", color:"bw", sides:"single", nup:"1", orient:"auto", pcount:"8", place:"", copies:1, addons:[], express:false};
+let rejected = "", files = [], sel = 0, slots = [null,null,null,null], shop = null, quote = null, busy = false, seq = 0, timer;
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const money = n => "\u20B9" + (+n).toFixed(2).replace(/\.00$/, "");
+const isImg = f => /\.(jpe?g|png)$/i.test(f.name);
+
+/* ---------- files ---------- */
+async function addFiles(list){
+  $("err").textContent = "";
+  for (const file of list){
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)){ rejected = "PDF, JPG, PNG file mattum"; continue; }
+    if (files.length >= 20){ $("err").textContent = "Max 20 files mattum"; break; }
+    const f = {file, name:file.name, pages:0, color:"", copies:0, thumbs:{}, error:"", pdf:null};
+    files.push(f);
+    prepare(f);
+  }
+  render();
+  if (rejected){ $("err").textContent = rejected; rejected = ""; }
+}
+
+async function prepare(f){
+  try {
+    if (isImg(f)){ f.pages = 1; f.thumbs[1] = URL.createObjectURL(f.file); }
+    else {
+      const fd = new FormData(); fd.append("file", f.file);
+      const r = await fetch(BASE + "/api/count", {method:"POST", body:fd});
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File read panna mudiyala");
+      f.pages = +r.headers.get("X-Pages");
+      if (window.pdfjsLib){
+        try { f.pdf = await pdfjsLib.getDocument({data: await r.arrayBuffer()}).promise; } catch(e){}
+      }
+    }
+  } catch(e){ f.error = e.message; }
+  render();
+}
+
+async function thumb(f, n){
+  if (f.thumbs[n] !== undefined || !f.pdf) return;
+  f.thumbs[n] = "";
+  try {
+    const page = await f.pdf.getPage(n);
+    const vp = page.getViewport({scale: 340 / page.getViewport({scale:1}).width});
+    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({canvasContext:c.getContext("2d"), viewport:vp}).promise;
+    f.thumbs[n] = c.toDataURL();
+    preview();
+  } catch(e){}
+}
+
+// server-oda parse_range maadhiriye
+function picked(total){
+  const text = $("range").value.replace(/ /g, "");
+  if (!text || files.length !== 1) return Array.from({length:total}, (_, i) => i + 1);
+  const set = new Set();
+  for (const part of text.split(",")){
+    const m = part.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) return null;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || a > b || b > total) return null;
+    for (let i = a; i <= b; i++) set.add(i);
+  }
+  return [...set].sort((x, y) => x - y);
+}
+
+function drawList(){
+  const box = $("list"); box.textContent = "";
+  files.forEach((f, i) => {
+    const row = el("div", "file" + (i === sel ? " sel" : ""));
+    const info = el("div");
+    info.append(el("b", "", f.name),
+      el("small", f.error ? "bad" : "", f.error || (f.pages ? f.pages + " page" + (f.pages > 1 ? "s" : "") : "Pages ennudhu...")));
+    info.onclick = () => { sel = i; render(); };
+    const del = el("button", "", "\u2715"); del.setAttribute("aria-label", "Remove");
+    del.onclick = () => { files.splice(i, 1); sel = 0; render(); };
+    row.append(info, del);
+    if (files.length > 1){
+      const opts = el("div", "row"), c = el("select"), k = el("input");
+      [["","Common colour"],["bw","B&W"],["color","Colour"]].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; c.append(o); });
+      c.value = f.color; c.onchange = () => { f.color = c.value; sel = i; render(); };
+      k.type = "number"; k.min = 1; k.max = 50; k.placeholder = "Copies"; k.value = f.copies || "";
+      k.onchange = () => { f.copies = Math.min(50, Math.max(0, parseInt(k.value) || 0)); render(); };
+      opts.append(c, k); row.append(opts);
+    }
+    box.append(row);
+  });
+}
+
+/* ---------- ID / passport slots ---------- */
+function drawSlots(){
+  const box = $("slots"); box.textContent = "";
+  const names = S.mode === "id" ? ["Card 1 front *","Card 1 back","Card 2 front","Card 2 back"] : ["Passport photo *"];
+  box.style.gridTemplateColumns = names.length > 1 ? "1fr 1fr" : "1fr";
+  names.forEach((name, i) => {
+    const lab = el("label", "slot" + (slots[i] ? " has" : ""), slots[i] ? "\u2713 " + slots[i].file.name : name);
+    const inp = el("input"); inp.type = "file"; inp.accept = ".jpg,.jpeg,.png";
+    inp.onchange = () => {
+      const file = inp.files[0]; if (!file) return;
+      slots[i] = {file, url: URL.createObjectURL(file)}; render();
+    };
+    lab.append(inp); box.append(lab);
+  });
+}
+
+/* ---------- preview ---------- */
+function preview(){
+  const stack = $("stack"); stack.textContent = "";
+  const sheet = el("div", "sheet");
+  let cells = [], land = false;
+  if (S.mode === "normal"){
+    const f = files[sel], n = +S.nup;
+    const pages = f && f.pages ? (picked(f.pages) || []) : [];
+    land = n === 2 || (n === 1 && S.orient === "landscape");
+    if (n > 1) sheet.classList.add("n" + n);
+    for (let i = 0; i < n; i++){
+      const p = pages[i];
+      if (p){ thumb(f, p); cells.push(f.thumbs[p] || null); }
+      else cells.push(!f && i === 0 ? null : "");
+    }
+    if (S.sides === "double" && pages.length > n) sheet.classList.add("dup");
+  } else if (S.mode === "id"){
+    cells = slots.filter(Boolean).slice(0, 4).map(s => s.url);
+    if (!cells.length) cells = [null];
+    if (cells.length > 1) sheet.classList.add("n4");
+  } else {
+    sheet.style.gridTemplateColumns = "repeat(4,1fr)";
+    cells = Array(+S.pcount).fill(slots[0] ? slots[0].url : null);
+  }
+  cells.forEach(src => {
+    const c = el("div", "cell");
+    if (src){ const im = el("img"); im.src = src; im.alt = ""; c.append(im); }
+    else if (src === null) c.append(el("div", "lines"));
+    sheet.append(c);
+  });
+  const copies = S.copies, total = quote ? quote.sheets : copies;
+  for (let i = Math.min(8, Math.max(0, total - 1)); i > 0; i--){
+    const u = el("div", "under"); u.style.transform = `translate(${i * 2.5}px,${i * 2.5}px)`; stack.append(u);
+  }
+  stack.append(sheet);
+  stack.classList.toggle("land", land);
+  stack.classList.toggle("bw", S.mode !== "passport" && ((S.mode === "normal" && files[sel] && files[sel].color) || S.color) === "bw");
+  const p = $("sheets"); p.textContent = "";
+  if (quote){ p.append(el("b", "", quote.sheets), document.createTextNode(" sheet" + (quote.sheets > 1 ? "s" : "") + " varum")); }
+  else p.textContent = "File serthaa inga theriyum";
+}
+
+/* ---------- price ---------- */
+function items(){
+  if (S.mode === "normal"){
+    if (!files.length || files.some(f => !f.pages || f.error)) return null;
+    const out = [];
+    for (const f of files){
+      const p = picked(f.pages);
+      if (!p) return null;
+      out.push({pages:p.length, color:f.color || S.color, copies:f.copies || S.copies});
+    }
+    return out;
+  }
+  return slots[0] ? [{pages:1, color:S.color, copies:S.copies}] : null;
+}
+
+function askPrice(){
+  clearTimeout(timer);
+  const mine = ++seq;
+  quote = null; showPrice();
+  const it = items();
+  if (!it) return;
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(BASE + "/api/price", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({mode:S.mode, sides:S.sides, nup: S.mode === "normal" ? +S.nup : 1, addons:S.addons,
+          express:S.express, items:it, coupon:$("coupon").value, nfiles:slots.filter(Boolean).length})});
+      const d = await r.json();
+      if (mine !== seq) return;
+      if (!r.ok) throw new Error(d.error);
+      quote = d; showPrice(); preview();
+    } catch(e){ if (mine === seq) $("err").textContent = e.message || "Price edukka mudiyala"; }
+  }, 300);
+}
+
+function showPrice(){
+  let msg = "";
+  if (S.mode === "normal" && files.length === 1 && files[0].pages && !picked(files[0].pages))
+    msg = `Page range thappu (1 - ${files[0].pages})`;
+  else if (quote && quote.over) msg = `Max ${quote.max_pages} pages mattum`;
+  else if (quote && quote.coupon_error) msg = quote.coupon_error;
+  else if (shop && !shop.open) msg = "Shop ippo close-la irukku";
+  $("err").textContent = msg;
+  $("total").textContent = quote ? money(quote.price) : "\u20B90";
+  $("send").disabled = busy || !quote || quote.over || !!quote.coupon_error || !shop || !shop.open;
+  const fast = S.express && shop ? +shop.express_fee || 0 : 0;
+  const split = $("split"); split.textContent = "";
+  split.hidden = !(quote && (quote.fee || fast));
+  if (!split.hidden){
+    const rows = [["Print charge", money(quote.price - quote.fee + quote.discount - fast)]];
+    if (fast) rows.push(["\u26A1 Express", "+ " + money(fast)]);
+    if (quote.fee) rows.push(["Platform fee", "+ " + money(quote.fee)]);
+    if (quote.discount) rows.push(["Coupon", "- " + money(quote.discount)]);
+    rows.forEach(([a, b]) => { const p = el("p"); p.append(el("span", "", a), el("span", "", b)); split.append(p); });
+  }
+  const bill = $("bill"); bill.textContent = "";
+  const line = (a, b) => { const p = el("p"); p.append(el("span", "", a), el("span", "", b)); bill.append(p); };
+  if (!quote){ line("Innum file serkkala", ""); return; }
+  const it = items() || [];
+  it.forEach((x, i) => {
+    const name = S.mode === "normal" ? files[i].name.slice(0, 24) : S.mode === "id" ? "ID card" : "Passport photos";
+    line(name, S.mode === "passport" ? "x " + x.copies : `${x.pages} pg ${x.color === "bw" ? "B&W" : "Colour"} x ${x.copies}`);
+  });
+  const names = {staple:"Stapling", spiral:"Spiral", lam:"Lamination"};
+  const extra = S.addons.map(k => names[k]);
+  if (extra.length) line("Extras", extra.join(", "));
+  line("Print charge", money(quote.price - quote.fee + quote.discount - fast));
+  if (fast) line("Express", money(fast));
+  if (quote.fee) line("Platform fee", money(quote.fee));
+  if (quote.discount) line("Coupon", "-" + money(quote.discount));
+  line("TOTAL", money(quote.price));
+}
+
+/* ---------- settings ---------- */
+function render(){
+  const normal = S.mode === "normal";
+  $("docPick").hidden = !normal; $("slots").hidden = normal;
+  $("docOpts").hidden = !normal; $("passOpts").hidden = S.mode !== "passport";
+  document.querySelector('[data-key="color"]').hidden = S.mode === "passport";
+  if (+S.nup > 1) S.orient = "auto";
+  document.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", String(S[seg.dataset.key]) === b.dataset.v);
+    b.disabled = seg.dataset.key === "orient" && +S.nup > 1;
+  }));
+  $("range").hidden = files.length > 1;
+  $("copies").textContent = S.copies;
+  drawExtras();
+  if (normal) drawList(); else drawSlots();
+  askPrice(); preview();
+}
+
+function drawExpress(){
+  const fee = shop ? +shop.express_fee || 0 : 0;
+  if (shop && !fee) S.express = false;
+  $("express").hidden = !fee;
+  $("express").classList.toggle("on", S.express);
+  $("express").setAttribute("aria-pressed", S.express);
+  $("expressFee").textContent = S.express ? "ON \u2713" : "+ " + money(fee);
+}
+
+function drawExtras(){
+  drawExpress();
+  const box = $("extras"); box.textContent = "";
+  if (!shop) return;
+  const add = (label, on, flip) => {
+    const b = el("button", "chip" + (on ? " on" : ""), label);
+    b.onclick = () => { flip(); render(); }; box.append(b);
+  };
+  if (S.mode !== "passport")
+    [["staple","Stapling",shop.addon_staple],["spiral","Spiral binding",shop.addon_spiral],["lam","Lamination",shop.addon_lam]]
+      .forEach(([k, name, rate]) => {
+        if (rate > 0) add(`${name} ${money(rate)}`, S.addons.includes(k),
+          () => S.addons = S.addons.includes(k) ? S.addons.filter(x => x !== k) : [...S.addons, k]);
+      });
+}
+
+async function loadShop(){
+  try {
+    shop = await (await fetch(BASE + "/api/shop", {cache:"no-store"})).json();
+    $("badge").textContent = shop.open ? "\u25CF OPEN" : "CLOSED";
+    $("badge").classList.toggle("off", !shop.open);
+    $("problem").hidden = !shop.problem;
+    $("problem").textContent = "Printer problem: " + shop.problem;
+    drawExtras(); showPrice();
+  } catch(e){}
+}
+
+/* ---------- upload ---------- */
+function send(){
+  if (busy) return;
+  if (!S.place){
+    $("err").textContent = "Kadaila irukkeengala, veliya-va nu select pannunga";
+    document.querySelector('[data-key="place"]').scrollIntoView({block:"center", behavior:"smooth"});
+    return;
+  }
+  const fd = new FormData();
+  ["mode","color","sides","place"].forEach(k => fd.append(k, S[k]));
+  fd.append("copies", S.copies);
+  fd.append("note", $("note").value);
+  fd.append("coupon", $("coupon").value);
+  fd.append("addons", S.addons.join(","));
+  if (S.express) fd.append("express", "1");
+  if (S.mode === "normal"){
+    files.forEach(f => { fd.append("file", f.file); fd.append("fcolor", f.color || S.color); fd.append("fcopies", f.copies || S.copies); });
+    fd.append("nup", S.nup); fd.append("orient", S.orient);
+    fd.append("range", files.length === 1 ? $("range").value : "");
+  } else {
+    slots.slice(0, S.mode === "id" ? 4 : 1).forEach((s, i) => { if (s) fd.append(i ? "file" + (i + 1) : "file", s.file); });
+    if (S.mode === "passport"){ fd.append("psize", "35x45"); fd.append("pcount", S.pcount); }
+  }
+  busy = true; $("send").disabled = true;
+  const x = new XMLHttpRequest();
+  const done = msg => { busy = false; $("send").textContent = "Print-ku anuppu"; showPrice(); if (msg) $("err").textContent = msg; };
+  x.upload.onprogress = e => { if (e.lengthComputable) $("send").textContent = e.loaded < e.total ? `Pogudhu ${Math.round(e.loaded / e.total * 100)}%` : "Ready pannudhu..."; };
+  x.onerror = () => done("Net problem. Thirumba try pannunga");
+  x.onload = () => {
+    let d = {};
+    try { d = JSON.parse(x.responseText); } catch(e){}
+    if (x.status !== 200 || !d.token) return done(d.error || "Anuppa mudiyala");
+    store.set("last", {color:S.color, sides:S.sides, nup:S.nup, orient:S.orient, copies:S.copies});
+    const order = {token:d.token, warn:d.warn || "", express:S.express};
+    S.express = false;                    // adutha order-ku thaanaa on aaga koodaadhu
+    store.set("order", order);
+    remember(d.token);
+    files = []; slots = [null,null,null,null]; sel = 0;
+    ["note","coupon","range"].forEach(id => $(id).value = "");
+    done(); render();
+    showTrack(order, true);
+  };
+  x.open("POST", BASE + "/api/upload");
+  x.send(fd);
+}
+
+// My Orders page (/shops) idha padikkum
+function remember(token){
+  try {
+    const list = JSON.parse(localStorage.getItem("myorders")) || [];
+    if (list.some(o => o.base === BASE && o.token === token)) return;
+    list.unshift({base:BASE, shop:SHOP, token, at:Date.now()});
+    localStorage.setItem("myorders", JSON.stringify(list.slice(0, 30)));
+  } catch(e){}
+}
+
+/* ---------- token tracking ---------- */
+let current = null, poll, shownCoupons = "";
+const TEXT = {waiting:["Waiting","Shop owner Print azhuthuvaar"], queued:["Queue-la","Unga turn varudhu"],
+  printing:["Print aagudhu","Konjam wait pannunga"], ready:["Ready!","Counter-la token kaattunga"],
+  delivered:["Kuduthaachu","Nandri!"], cancelled:["Cancelled","Indha order cancel aayiduchu"], failed:["Print aagala","Shop-la sollunga"]};
+
+function showTrack(order, animate){
+  if (animate && !(history.state && history.state.track)) history.pushState({track:true}, "");
+  current = order; shownCoupons = "";
+  $("order").hidden = $("bar").hidden = true; $("track").hidden = false;
+  $("tk").textContent = order.token;
+  $("fast").hidden = !order.express;
+  $("warn").hidden = !order.warn; $("warn").textContent = order.warn;
+  ["state","info","amount"].forEach(id => $(id).textContent = "");
+  $("queue").textContent = ""; $("coupons").textContent = "";
+  $("upi").hidden = $("cancel").hidden = $("rate").hidden = true;
+  $("ticket").classList.remove("print");
+  if (animate){ void $("ticket").offsetWidth; $("ticket").classList.add("print"); }
+  window.scrollTo(0, 0);
+  if (window.loadAds) window.loadAds($("track"));
+  check();
+}
+
+async function check(){
+  clearTimeout(poll);
+  const order = current;
+  if (!order) return;
+  try {
+    const r = await fetch(`${BASE}/api/status/${order.token}`, {cache:"no-store"});
+    if (order !== current) return;
+    if (r.status === 404){ store.set("order", null); history.replaceState(null, ""); return newOrder(); }
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    const [title, info] = TEXT[d.status] || [d.status, ""];
+    $("state").textContent = title; $("state").className = "state " + d.status;
+    $("info").textContent = d.status === "queued" ? `Munnadi ${d.ahead} order, sumaar ${d.eta_min} min` : info;
+    const q = $("queue"); q.textContent = "";
+    if (d.status === "queued"){
+      for (let i = 0; i < Math.min(d.ahead, 12); i++) q.append(el("span", "dot"));
+      q.append(el("span", "dot me"));
+    }
+    $("amount").textContent = money(d.price) + (d.paid ? " - Paid \u2713" : "");
+    const canPay = UPI && !d.paid && d.price > 0 && !["cancelled","failed"].includes(d.status);
+    $("upi").hidden = !canPay;
+    if (canPay) $("upi").href = `upi://pay?pa=${encodeURIComponent(UPI)}&pn=${encodeURIComponent(SHOP)}&am=${(+d.price).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Token " + order.token)}`;
+    $("cancel").hidden = d.paid || !["waiting","queued"].includes(d.status);
+    drawCoupons(d.coupons || []);
+    $("rate").hidden = !["ready","delivered"].includes(d.status);
+    drawStars(order, d.rated || 0);
+    if (d.status === "cancelled" || (d.status === "delivered" && d.paid)) return;
+  } catch(e){ if (order === current) $("info").textContent = "Net problem, thirumba paakkudhu..."; }
+  if (order === current) poll = setTimeout(check, 8000);
+}
+
+function drawStars(order, rated){
+  const box = $("stars"); box.textContent = "";
+  $("rateText").textContent = rated ? "Nandri! Unga rating" : "Eppadi irundhuchu?";
+  for (let i = 1; i <= 5; i++){
+    const b = el("button", i <= rated ? "on" : "", "\u2605");
+    b.type = "button"; b.disabled = !!rated; b.setAttribute("aria-label", i + " star");
+    b.onclick = async () => {
+      box.querySelectorAll("button").forEach(x => x.disabled = true);
+      try {
+        const r = await fetch(`${BASE}/api/rate/${order.token}`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({stars:i})});
+        if (order !== current) return;
+        if (r.ok) return drawStars(order, i);
+        $("rateText").textContent = (await r.json()).error;
+      } catch(e){ $("rateText").textContent = "Net problem, thirumba try pannunga"; }
+      box.querySelectorAll("button").forEach(x => x.disabled = false);
+    };
+    box.append(b);
+  }
+}
+
+// expiry server-la UTC time-a irukku
+const expired = c => new Date(String(c.expires).replace(" ", "T") + "Z") <= new Date();
+
+function drawCoupons(all){
+  const list = all.filter(c => !expired(c));
+  const key = JSON.stringify(list);
+  if (key === shownCoupons) return;
+  shownCoupons = key;
+  const box = $("coupons"); box.textContent = "";
+  list.forEach(c => {
+    const card = el("div", "scratch");
+    card.append(el("small", "", "UNGALUKKU REWARD"), el("div", "code", c.kind === "brand" ? c.reward_code : c.code), el("b", "", c.text));
+    if (c.details) card.append(el("p", "", c.details));
+    card.append(el("p", "", "Valid: " + String(c.expires).slice(0, 10) + (c.used ? " (used)" : "")));
+    if (/^https?:\/\//.test(c.link)){ const a = el("a", "", "Open offer"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; card.append(a); }
+    box.append(card);
+    if (!store.get("sc" + c.code)) cover(card, c.code);
+  });
+}
+
+function cover(card, code){
+  const cv = el("canvas"); card.append(cv);
+  cv.width = card.clientWidth; cv.height = card.clientHeight;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#8b90b8"; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = "#fff"; g.font = "bold 18px system-ui"; g.textAlign = "center";
+  g.fillText("Inga thechu paarunga", cv.width / 2, cv.height / 2);
+  g.globalCompositeOperation = "destination-out";
+  let down = false, moves = 0;
+  const rub = e => {
+    if (!down) return;
+    const r = cv.getBoundingClientRect();
+    g.beginPath(); g.arc(e.clientX - r.left, e.clientY - r.top, 24, 0, 7); g.fill();
+    if (++moves % 8) return;
+    const px = g.getImageData(0, 0, cv.width, cv.height).data;
+    let clear = 0, all = 0;
+    for (let i = 3; i < px.length; i += 64){ all++; if (!px[i]) clear++; }
+    if (clear / all > .4){ cv.remove(); store.set("sc" + code, 1); }
+  };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); rub(e); };
+  cv.onpointermove = rub;
+  cv.onpointerup = cv.onpointercancel = () => down = false;
+}
+
+function newOrder(){
+  clearTimeout(poll);
+  const old = store.get("order");
+  current = null;
+  $("track").hidden = true; $("order").hidden = $("bar").hidden = false;
+  $("resume").hidden = !old;
+  if (old){ $("resume").textContent = `Token ${old.token} status paarkka \u2192`; $("resume").onclick = () => showTrack(old, true); }
+}
+
+/* ---------- events ---------- */
+$("files").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  const key = b.parentElement.dataset.key;
+  if (key === "mode" && S.mode !== b.dataset.v){ slots = [null,null,null,null]; S.addons = []; }
+  S[key] = b.dataset.v; render();
+});
+$("minus").onclick = () => { S.copies = Math.max(1, S.copies - 1); render(); };
+$("plus").onclick = () => { S.copies = Math.min(50, S.copies + 1); render(); };
+$("range").oninput = () => { askPrice(); preview(); };
+$("coupon").oninput = askPrice;
+$("pull").onclick = () => {
+  const open = $("bill").hidden;
+  $("bill").hidden = !open; $("pull").setAttribute("aria-expanded", open);
+  $("pull").textContent = open ? "\u25BC BILL MOODU" : "\u25B2 BILL PAARKKA";
+};
+$("express").onclick = () => { S.express = !S.express; render(); };
+$("send").onclick = send;
+// token screen-la irundhu back = order form; form-la irundhu back = shops
+$("again").onclick = () => history.state && history.state.track ? history.back() : newOrder();
+$("back").onclick = () => {
+  const fromShops = document.referrer.startsWith(location.origin + "/shops");
+  if ((history.state && history.state.track) || (fromShops && history.length > 1)) history.back();
+  else location.href = "/shops";
+};
+window.addEventListener("popstate", e => {
+  const order = store.get("order");
+  if (e.state && e.state.track && order) showTrack(order);
+  else if (current) newOrder();
+});
+$("cancel").onclick = async () => {
+  if (!confirm("Order cancel pannanuma?")) return;
+  try {
+    const r = await fetch(`${BASE}/api/cancel/${current.token}`, {method:"POST"});
+    if (!r.ok) alert((await r.json()).error);
+  } catch(e){ alert("Cancel aagala, thirumba try pannunga"); }
+  check();
+};
+const last = store.get("last");
+if (last){ $("last").hidden = false; $("last").onclick = () => { Object.assign(S, last); render(); }; }
+
+render();
+loadShop();
+setInterval(loadShop, 30000);
+let saved = store.get("order");
+const asked = location.hash.slice(1);                 // My Orders-la irundhu vandhaa
+if (/^[0-9A-F]{6}$/.test(asked)){
+  if (!saved || saved.token !== asked) saved = {token:asked, warn:""};
+  store.set("order", saved);
+  history.replaceState(null, "", location.pathname);
+}
+if (saved){ remember(saved.token); showTrack(saved); }
+</script>
+<script src="/ads.js"></script>
+</body>
+</html>
