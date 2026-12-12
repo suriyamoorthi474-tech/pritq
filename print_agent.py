@@ -185,7 +185,7 @@ def make_separator(path, job):
              "COLOUR" if job["color"] == "color" else "B/W",
              "DOUBLE SIDE" if job["sides"] == "double" else "SINGLE SIDE"]
     if files:
-        lines[:2] = [f"{len(files)} FILES - MIXED"]
+        lines[:2] = [f"{len(files)} PARTS - MIXED"]
     step = 40 if files else 55
     if job.get("pages"):
         lines.append(f"PAGES: {job['pages']}")
@@ -204,10 +204,10 @@ def make_separator(path, job):
             c.drawCentredString(w / 2, y, line)
             y -= 24
     c.setFont("Helvetica", 11)
-    for i, f in enumerate(files):          # 2 columns, 20 files varai
+    for i, f in enumerate(files):          # 2 columns, 30 parts varai
         colour = "COLOUR" if f["color"] == "color" else "B/W"
         c.drawString(40 + (i % 2) * 265, y - 10 - (i // 2) * 14,
-                     f"File {i + 1}: {f['pages']} pg, {colour} x {f['copies']}")
+                     f"Part {i + 1}: {f['pages']} pg, {colour} x {f['copies']}")
     c.save()
 
 

@@ -399,6 +399,23 @@ def order_fields(items):
     return sum(x["pages"] for x in items), items[0]["color"], items[0]["copies"]
 
 
+MAX_ITEMS = 30      # oru order-la max pieces (separator slip-la ellaam kaattanum)
+
+
+def colour_runs(n, flagged, base):
+    """n pages-la 'flagged' (0-based) pages opposite colour. Thodarchiyaana same colour = oru piece.
+    Return: [[start, count, colour], ...]"""
+    other = "color" if base == "bw" else "bw"
+    runs = []
+    for k in range(n):
+        c = other if k in flagged else base
+        if runs and runs[-1][2] == c:
+            runs[-1][1] += 1
+        else:
+            runs.append([k, 1, c])
+    return runs
+
+
 @app.template_filter("specs")
 def load_specs(text):
     try:
@@ -792,25 +809,33 @@ def price_quote(slug):
     raw = q.get("addons") if isinstance(q.get("addons"), list) else []
     addons = [k for k in ADDONS if k in raw and (s[ADDONS[k][1]] or 0) > 0]
     express = bool(q.get("express")) and (s["express_fee"] or 0) > 0
+    nfiles = 0
     try:
         nup = int(q.get("nup", 1))
         nup = nup if nup in (1, 2, 4) else 1
         items = []
         for x in q["items"][:MAX_FILES]:
             n = max(1, min(int(x["pages"]), 100000))
-            items.append(dict(pages=-(-n // nup),
-                              color="color" if x.get("color") == "color" else "bw",
-                              copies=max(1, min(int(x.get("copies") or 1), 50))))
+            base = "color" if x.get("color") == "color" else "bw"
+            copies = max(1, min(int(x.get("copies") or 1), 50))
+            cp = x.get("cp") if isinstance(x.get("cp"), list) else []
+            flagged = {int(k) - 1 for k in cp[:5000] if 1 <= int(k) <= n}
+            nfiles += 1
+            if flagged and nup == 1:
+                for _, cnt, col in colour_runs(n, flagged, base):
+                    items.append(dict(pages=cnt, color=col, copies=copies))
+            else:
+                items.append(dict(pages=-(-n // nup), color=base, copies=copies))
     except (KeyError, TypeError, ValueError, AttributeError):
         return jsonify(error="Invalid request"), 400
-    if not items:
-        return jsonify(error="Invalid request"), 400
+    if not items or len(items) > MAX_ITEMS:
+        return jsonify(error="Invalid request (colour pages romba neraya)"), 400
 
     def with_coupon(price, **kw):
         with db() as c:
             row, off, err = find_coupon(c, s, q.get("coupon"), round(price, 2))
         try:
-            n = len(items) if mode == "normal" else max(1, min(int(q.get("nfiles") or 1), 4))
+            n = nfiles if mode == "normal" else max(1, min(int(q.get("nfiles") or 1), 4))
         except (TypeError, ValueError):
             n = 1
         fee = platform_fee(s, n)
@@ -872,6 +897,7 @@ def upload(slug):
         orient = "auto"
     # ovvoru file-kum thani colour / copies (kaali-na common setting)
     fcolor, fcopies = request.form.getlist("fcolor"), request.form.getlist("fcopies")
+    fcp = request.form.getlist("fcp")       # ovvoru file-oda opposite colour pages (ex: "5,9")
     per = []
     for i in range(len(files)):
         fc = fcolor[i] if i < len(fcolor) and fcolor[i] in ("bw", "color") else color
@@ -885,6 +911,7 @@ def upload(slug):
     stored = uid + ".pdf"
     path = os.path.join(UPLOADS, stored)
     temps, parts, counts, warns = [], [], [], []
+    runs_all, nruns = [], 0
     total = 0
     try:
         for i, f in enumerate(files):
@@ -911,6 +938,16 @@ def upload(slug):
                 picked = parse_range(rng, pages)
             except ValueError:
                 return jsonify(error=f"Page range thappu. 1 - {pages} kulla kudunga (ex: 1-3,5)"), 400
+            cpos = []           # opposite colour pages (picked-la position)
+            cp_text = (fcp[i] if i < len(fcp) else "").strip()
+            if cp_text:
+                if nup > 1:
+                    return jsonify(error=label + "Colour pages, 1 page per sheet-la mattum"), 400
+                try:
+                    want = set(parse_range(cp_text, pages))
+                except ValueError:
+                    return jsonify(error=label + f"Colour pages thappu. 1 - {pages} kulla kudunga (ex: 5,9)"), 400
+                cpos = [k for k, idx in enumerate(picked) if idx in want]
             if len(picked) < pages:
                 keep_pages(part, picked)
                 pages = len(picked)
@@ -939,9 +976,19 @@ def upload(slug):
                     return jsonify(error=label + "Layout (pages per sheet) panna mudiyala, Normal-a try pannunga"), 400
             parts.append(part)
             counts.append(len(PdfReader(part).pages))
+            runs = colour_runs(len(picked), cpos, per[i][0]) if cpos else None
+            runs_all.append(runs)
+            nruns += len(runs) if runs else 1
+            if nruns > MAX_ITEMS:
+                return jsonify(error=f"Colour pieces romba neraya (max {MAX_ITEMS})"), 400
 
-        items = [dict(name=f.filename[:40], pages=n, color=per[i][0], copies=per[i][1])
-                 for i, (f, n) in enumerate(zip(files, counts))]
+        items = []
+        for i, (f, n) in enumerate(zip(files, counts)):
+            rs = runs_all[i] or [[0, n, per[i][0]]]
+            for st, cnt, col in rs:
+                name = f.filename[:40] if len(rs) == 1 else (
+                    f"{f.filename[:30]} pg {st + 1}" + (f"-{st + cnt}" if cnt > 1 else ""))
+                items.append(dict(name=name, pages=cnt, color=col, copies=per[i][1]))
         pages, color, copies = order_fields(items)     # price-ku: serkkura blank pages kanakku illa
         if max(counts) < 2:             # ovvoru file-um 1 pakkam dhaan -> double side illa
             sides = "single"

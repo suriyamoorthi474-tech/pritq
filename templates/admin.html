@@ -56,6 +56,9 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
 .edit input{width:70px}
 .edit p{margin-top:6px}
 summary{cursor:pointer;font-weight:800}
+.parts{margin-top:4px;font-size:13px}
+.parts summary{font-size:12px;color:#575e82}
+.parts .meta{padding-left:8px;border-left:3px solid #d5daee;margin-top:3px}
 .empty{color:var(--dim);text-align:center;padding:18px;font-size:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
 form.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:12px;align-items:end}
@@ -115,6 +118,12 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
       <div class="top"><span class="token">{{ r.token }}</span><span class="price">&#8377;{{ '%g' % r.price }}</span></div>
       <div class="meta">{{ r.filename }}</div>
       <div class="meta">{{ r.pages }} pg &middot; {{ {'bw':'B&W','color':'Colour','mixed':'Mixed'}.get(r.color, r.color) }} &middot; {{ 'Double' if r.sides == 'double' else 'Single' }} &middot; x{{ r.copies }} &middot; <time data-utc="{{ r.created }}"></time></div>
+      {% set parts = r.specs|specs %}
+      {% if r.color == 'mixed' and parts|length > 1 %}
+        <details class="parts"><summary>{{ parts|length }} parts paarkka</summary>
+          {% for x in parts %}<div class="meta">{{ x.name }} &middot; {{ x.pages }} pg &middot; {{ 'Colour' if x.color == 'color' else 'B&W' }} &middot; x{{ x.copies }}</div>{% endfor %}
+        </details>
+      {% endif %}
       <div>
         {% if r.paid %}<span class="tag paid">PAID {{ r.pay_mode|upper }}</span>{% elif r.status != 'cancelled' %}<span class="tag amber">NOT PAID</span>{% endif %}
         {% if r.priority %}<span class="tag amber">EXPRESS</span>{% endif %}
@@ -141,7 +150,7 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
             <input type="hidden" name="q" value="{{ q }}">
             {% if items|length > 1 %}
               {% for x in items %}
-                <p>{{ x.name }}<br>
+                <p>{{ x.name }} ({{ x.pages }} pg)<br>
                   <select name="fcolor"><option value="bw">B&amp;W</option><option value="color" {{ 'selected' if x.color == 'color' }}>Colour</option></select>
                   <input type="number" name="fcopies" min="1" max="50" value="{{ x.copies }}" aria-label="Copies"></p>
               {% endfor %}
@@ -305,7 +314,7 @@ function after(){
 async function refresh(){
   const live = $("live");
   // type pannumbodhu / edit thirandhirukkumbodhu page maara koodaadhu
-  const busy = () => live.querySelector("details[open]") || (live.contains(document.activeElement) && document.activeElement.matches("input,select"));
+  const busy = () => live.querySelector("details.edit[open]") || (live.contains(document.activeElement) && document.activeElement.matches("input,select"));
   if (busy()) return;
   try {
     const r = await fetch(location.href, {cache:"no-store"});
