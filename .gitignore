@@ -13,4 +13,4 @@ venv/
 orders_backup_*.db
 
 # Environment variables
-.env
+.env*.bak 

@@ -170,6 +170,7 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 .err:empty{display:none}
 
 /* token ticket */
+.newbtn{display:block;width:100%;background:var(--grad);color:var(--ink);font-weight:900;font-size:17px;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--glow)}
 .slotline{height:12px;background:#000;border-radius:9px;position:relative;z-index:2;box-shadow:0 4px 16px #0008}
 .out{overflow:hidden;margin:-5px 10px 12px;padding-bottom:8px}
 .ticket{background:linear-gradient(#fff,#f1f3ff);color:var(--ink);text-align:center;padding:26px 16px 22px;border-radius:0 0 22px 22px;box-shadow:0 14px 34px #0006}
@@ -212,7 +213,7 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 
   <main id="order">
     <button class="chip on" id="resume" hidden style="margin-bottom:10px"></button>
-    <div data-ad="upload"></div>
+    <div data-ad="upload" data-max="1"></div>
     <div class="seg" data-key="mode">
       <button data-v="normal"><i>&#128196;</i>Document</button><button data-v="id"><i>&#129706;</i>ID card</button><button data-v="passport"><i>&#128247;</i>Passport</button>
     </div>
@@ -264,11 +265,12 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
     <section class="card plain">
       <div class="seg" data-key="place" style="margin:0"><button data-v="shop">Kadaila</button><button data-v="home">Veliya / veetla</button></div>
     </section>
-    <div data-ad="bottom"></div>
+    <div data-ad="bottom" data-max="1"></div>
     <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Powered by <b>print<i>q</i></b></span></div>
   </main>
 
   <main id="track" hidden>
+    <button class="newbtn" id="again" type="button">+ Pudhu order podunga</button>
     <div class="slotline"></div>
     <div class="out"><div class="ticket" id="ticket">
       <div class="fast" id="fast" hidden>&#9889; EXPRESS</div><br>
@@ -283,9 +285,9 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
       <a class="go" id="upi" style="margin:12px auto 0" hidden>UPI-la pay pannunga</a>
     </div></div>
     <div id="coupons"></div>
-    <div data-ad="wait"></div>
+    <div data-ad="wait" data-max="1"></div>
     <button class="link" id="cancel" hidden>Order cancel</button>
-    <button class="link" id="again">+ Pudhu order</button>
+    <div data-ad="bottom" data-max="1"></div>
   </main>
 </div>
 
@@ -853,7 +855,10 @@ if (/^[0-9A-F]{6}$/.test(asked)){
   store.set("order", saved);
   history.replaceState(null, "", location.pathname);
 }
-if (saved){ remember(saved.token); showTrack(saved); }
+if (saved) remember(saved.token);
+// My Orders-la irundhu vandhaalo, token screen-a refresh pannaalo mattum token kaattu
+if (saved && (asked === saved.token || (history.state && history.state.track))) showTrack(saved);
+else newOrder();
 </script>
 <script src="/ads.js"></script>
 </body>

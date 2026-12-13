@@ -6,6 +6,8 @@ from pypdf import PdfReader, PdfWriter, Transformation
 from converter import to_pdf, ALLOWED
 from checker import fix_photo, check_pdf, warnings_text
 import layouts
+import advertise
+from markupsafe import escape
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 try:
@@ -2067,6 +2069,33 @@ def super_toggle(sid):
     return redirect(url_for("super_panel"))
 
 
+@app.route("/super/delete/<int:sid>", methods=["POST"])
+def super_delete(sid):
+    super_only()
+    with db() as c:
+        s = c.execute("SELECT name, slug FROM shops WHERE id=?", (sid,)).fetchone()
+        if not s:
+            abort(404)
+        if request.form.get("confirm", "").strip().lower() != s["slug"].lower():
+            session["super_msg"] = "Delete aagala: shop slug-a sariyaa type pannunga"
+            return redirect(url_for("super_panel") + "#shops")
+        # kadaisi shop-um poita restart-la default shop thirumba uruvaagum
+        if c.execute("SELECT COUNT(*) FROM shops").fetchone()[0] <= 1:
+            session["super_msg"] = "Ore oru shop dhaan irukku, adha delete panna mudiyaadhu (Suspend pannunga)"
+            return redirect(url_for("super_panel") + "#shops")
+        files = [r["stored"] for r in c.execute("SELECT stored FROM orders WHERE shop_id=? AND stored!=''", (sid,))]
+        c.execute("DELETE FROM coupon_issues WHERE order_id IN (SELECT id FROM orders WHERE shop_id=?) "
+                  "OR coupon_id IN (SELECT id FROM coupons WHERE shop_id=?)", (sid, sid))
+        c.execute("DELETE FROM brand_codes WHERE coupon_id IN (SELECT id FROM coupons WHERE shop_id=?)", (sid,))
+        for table in ("coupons", "ratings", "coin_log", "orders"):     # featured_log: kaasu kanakku, irukkattum
+            c.execute(f"DELETE FROM {table} WHERE shop_id=?", (sid,))
+        c.execute("DELETE FROM shops WHERE id=?", (sid,))
+    for f in files:
+        remove_file(f)
+    session["super_msg"] = f"{escape(s['name'])} shop delete aachu"
+    return redirect(url_for("super_panel") + "#shops")
+
+
 @app.route("/super/coupon/new", methods=["POST"])
 def super_coupon_new():
     super_only()
@@ -2247,7 +2276,7 @@ def landing_counts():
 # ---------------- local ads ----------------
 # placement = page-la entha idam. Antha page template-la <div data-ad="wait"></div> vechaa dhaan kaattum.
 AD_PLACES = (("wait", "Token / waiting page"), ("upload", "Upload page"),
-             ("shops", "Shops list"), ("landing", "Landing page"),
+             ("shops", "Shops list"), ("coupons", "Coupons tab"), ("landing", "Landing page"),
              ("bottom", "Bottom of page (ellaa pages)"))
 AD_IMG_MAX = 300 * 1024
 
@@ -2331,7 +2360,7 @@ def ads_for(place, area):
     out = []
     for r in rows:
         wanted = [x.strip().lower() for x in (r["areas"] or "").split(",") if x.strip()]
-        if not wanted or (area and any(x in area for x in wanted)):    # areas blank = ellaa idam
+        if not wanted or area == "*" or (area and any(x in area for x in wanted)):    # areas blank = ellaa idam
             out.append(r)
     random.shuffle(out)
     return out
@@ -2347,7 +2376,8 @@ def api_ads():
         with db() as c:
             s = c.execute("SELECT area FROM shops WHERE slug=? AND status='active'", (slug,)).fetchone()
         area = (s["area"] if s else "") or ""
-    picked = ads_for(place, area)[:min(max(request.args.get("max", 2, type=int), 1), 3)]
+    skip = {int(x) for x in request.args.get("skip", "").split(",") if x.isdigit()}
+    picked = [r for r in ads_for(place, area) if r["id"] not in skip][:min(max(request.args.get("max", 2, type=int), 1), 3)]
     if picked:
         with db() as c:
             c.executemany("UPDATE ads SET views=views+1 WHERE id=?", [(r["id"],) for r in picked])
@@ -2382,21 +2412,22 @@ def ad_go(aid):
 
 ADS_JS = r"""(function(){
 var css=document.createElement('style');
-css.textContent='.lad{display:flex;gap:12px;align-items:center;margin:10px 0;padding:11px 13px;border-radius:16px;'
-+'background:var(--cd,#fff);color:var(--ink,#12143a);border:1px solid var(--ln,#d5daee);text-decoration:none;position:relative}'
+css.textContent='.lad{display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px 12px;border-radius:18px;overflow:hidden;'
++'background:linear-gradient(160deg,var(--panel2,#1b2150),var(--panel,#151a3d));color:var(--txt,#eef0ff);border:1px solid var(--line,#2c3366);text-decoration:none;position:relative}'
 +'.lad img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}'
-+'.lad b{display:block;font-size:14px;line-height:1.3}.lad span{display:block;font-size:13px;color:var(--mut,#575e82);font-weight:600}'
-+'.lad small{position:absolute;top:6px;right:10px;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mut,#575e82);opacity:.8}';
++'.lad b{display:block;font-size:14px;line-height:1.3;padding-right:34px}.lad span{display:block;font-size:13px;color:var(--dim,#9aa1cf);font-weight:600}'
++'.lad small{position:absolute;top:8px;right:10px;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--lime,#c8ff3d);background:#ffffff14;border-radius:99px;padding:2px 7px}';
 document.head.appendChild(css);
 var m=location.pathname.match(/^\/s\/([^\/]+)/), slug=m?decodeURIComponent(m[1]):'';
+var seen=[],chain=Promise.resolve();
 function load(box){
-  if(box.getAttribute('data-ad-done'))return;
+  if(box.getAttribute('data-ad-done'))return Promise.resolve();
   box.setAttribute('data-ad-done','1');
   var q='placement='+encodeURIComponent(box.getAttribute('data-ad'))+'&max='+(box.getAttribute('data-max')||2);
   var shop=box.getAttribute('data-shop')||slug; if(shop)q+='&shop='+encodeURIComponent(shop);
   var ar=box.getAttribute('data-area'); if(ar)q+='&area='+encodeURIComponent(ar);
-  fetch('/api/ads?'+q,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    (d.ads||[]).forEach(function(a){
+  return (seen.length&&(q+='&skip='+seen.join(',')),fetch('/api/ads?'+q,{cache:'no-store'})).then(function(r){return r.json()}).then(function(d){
+    (d.ads||[]).forEach(function(a){seen.push(a.id);
       var el=document.createElement(a.go?'a':'div'); el.className='lad';
       if(a.go){el.href='/ad/'+a.id+'/go';el.target='_blank';el.rel='sponsored noopener'}
       if(a.img){var im=document.createElement('img');im.src='/ad/'+a.id+'/img';im.alt='';im.loading='lazy';el.appendChild(im)}
@@ -2406,14 +2437,14 @@ function load(box){
     });
   }).catch(function(){});
 }
-window.loadAds=function(root){[].slice.call((root||document).querySelectorAll('[data-ad]')).forEach(load)};
+window.loadAds=function(root){[].slice.call((root||document).querySelectorAll('[data-ad]')).forEach(function(b){chain=chain.then(function(){return load(b)})})};
 window.loadAds();
 })();"""
 
 
 @app.route("/ads.js")
 def ads_js():
-    resp = app.response_class(ADS_JS, mimetype="application/javascript")
+    resp = app.response_class(ADS_JS + advertise.LINK_JS, mimetype="application/javascript")
     resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp
 
@@ -2530,6 +2561,7 @@ def cleanup_loop():
 
 
 init_db()
+advertise.init(app, db)
 threading.Thread(target=cleanup_loop, daemon=True).start()
 
 if __name__ == "__main__":
