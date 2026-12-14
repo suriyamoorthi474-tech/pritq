@@ -147,6 +147,9 @@ small.stars{display:block;color:var(--amber);font-weight:800}
 .token::before{left:-33px}
 .token::after{right:-23px}
 
+.del{display:block;width:100%;min-height:var(--tap);margin-top:10px;border:1px solid #c2172b;border-radius:12px;color:#c2172b;font-weight:800;font-size:13px}
+.clearold{display:block;width:100%;min-height:var(--tap);margin-bottom:14px;border:1px solid var(--red);border-radius:14px;color:var(--red);font-weight:800}
+
 /* coupons */
 .coupon{position:relative;background:#ffd166;color:var(--ink);border-radius:22px;border:2px dashed var(--ink);outline:6px solid #ffd166;padding:16px;text-align:center;margin:6px 6px 24px;min-height:140px;overflow-wrap:anywhere;box-shadow:0 14px 30px #0005}
 .coupon:nth-child(3n+2){background:#ff9ecb;outline-color:#ff9ecb}
@@ -493,7 +496,7 @@ function drawStats(){
 function drawLive(){
   const box = $("live"); box.textContent = "";
   const steps = ["waiting", "queued", "printing", "ready"];
-  (read("myorders") || []).filter(o => steps.includes(o.status)).slice(0, 3).forEach(o => {
+  (read("myorders") || []).filter(o => !o.hidden && steps.includes(o.status)).slice(0, 3).forEach(o => {
     const a = link("live", "", `${o.base}/#${o.token}`), bar = el("div", "track");
     a.append(el("b", "", o.token), ` \u2022 ${NAMES[o.status]} \u2022 ${o.shop}`);
     if (o.status === "queued") a.append(el("div", "", `Munnadi ${o.ahead} order, sumaar ${o.eta} min`));
@@ -521,14 +524,29 @@ async function refresh(){
   }));
   // naduvula pudhu order serndhirundhaa adhu azhiyakkoodaadhu
   const now = read("myorders") || [];
-  write("myorders", now.map(n => list.find(o => o.base === n.base && o.token === n.token) || n));
+  write("myorders", now.map(n => {
+    const u = list.find(o => o.base === n.base && o.token === n.token);
+    return u ? {...u, hidden:n.hidden} : n;              // naduvula azhichadhu thirumba varakoodaadhu
+  }));
   drawLive(); drawOrders(); drawCoupons();
 }
 
+// My orders list-la irundhu mattum maraikkum (coupon irundhaa Coupons tab-la irukkum)
+function hideOrders(match){
+  write("myorders", (read("myorders") || []).map(o => match(o) ? {...o, hidden:true} : o));
+  drawLive(); drawOrders();
+}
+const old = o => done(o) || (o.status === "ready" && o.paid);
+
 function drawOrders(){
   const box = $("orders"); box.textContent = "";
-  const list = (read("myorders") || []).sort((a, b) => done(a) - done(b) || b.at - a.at);
+  const list = (read("myorders") || []).filter(o => !o.hidden).sort((a, b) => done(a) - done(b) || b.at - a.at);
   if (!list.length) return empty(box, "Innum order illa. Shops-la oru shop select pannunga.");
+  if (list.some(old)){
+    const all = el("button", "clearold", "Pazhaya orders ellaam azhikka");
+    all.onclick = () => { if (confirm("Mudinja pazhaya orders ellaam list-la irundhu azhikkanuma?")) hideOrders(old); };
+    box.append(all);
+  }
   list.forEach(o => {
     const card = el("div", "ticket"), top = el("div", "top"), info = el("div");
     info.append(el("h2", "", o.shop), el("small", "", new Date(o.at).toLocaleString("en-IN", {dateStyle:"medium", timeStyle:"short"})));
@@ -538,7 +556,13 @@ function drawOrders(){
     if (o.price !== undefined) card.append(el("p", "", money(o.price) + (o.paid ? " - Paid ✓" : " - Innum pay pannala")));
     const t = el("div", "token", o.token);
     if (o.status !== "gone") t.append(link("", "Paarkka →", `${o.base}/#${o.token}`));
-    card.append(t); box.append(card);
+    const del = el("button", "del", "\uD83D\uDDD1 Azhikka");
+    del.onclick = () => {
+      const msg = old(o) ? `Token ${o.token} list-la irundhu azhikkanuma?`
+        : `Token ${o.token} innum mudiyala. List-la irundhu azhichaalum order cancel aagaadhu. Token-a ezhudhi vechukonga. Azhikkanuma?`;
+      if (confirm(msg)) hideOrders(x => x.base === o.base && x.token === o.token);
+    };
+    card.append(t, del); box.append(card);
   });
 }
 

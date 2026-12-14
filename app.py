@@ -1,4 +1,4 @@
-import os, re, json, time, uuid, secrets, shutil, sqlite3, threading, math, datetime, random
+import io, os, re, json, time, uuid, secrets, shutil, threading, math, datetime, random
 from flask import (Flask, request, jsonify, render_template, render_template_string,
                    send_file, abort, session, redirect, url_for)
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -7,6 +7,7 @@ from converter import to_pdf, ALLOWED
 from checker import fix_photo, check_pdf, warnings_text
 import layouts
 import advertise
+from database import db, IntegrityError
 from markupsafe import escape
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -16,12 +17,19 @@ try:
 except ImportError:
     print("python-dotenv install aagala: pip install python-dotenv")
 
+import storage          # .env load aana apram
+
 app = Flask(__name__)
 UPLOADS = os.path.join(BASE, "uploads")
-DB = os.path.join(BASE, "orders.db")
 os.makedirs(UPLOADS, exist_ok=True)
 ADS_DIR = os.path.join(BASE, "ad_images")      # ad images thani folder (uploads cleanup-la azhiyaadhu)
 os.makedirs(ADS_DIR, exist_ok=True)
+storage.init()
+
+# cloud server UTC-la irukkum: "innaikku" India neram padi varanum
+os.environ["TZ"] = "Asia/Kolkata"
+if hasattr(time, "tzset"):          # Windows-la illa (PC neram use aagum)
+    time.tzset()
 
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 SUPER_PASSWORD = os.environ.get("SUPER_PASSWORD", "")          # blank = super admin off
@@ -29,6 +37,7 @@ DEFAULT_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 DEFAULT_AGENT_KEY = os.environ.get("AGENT_KEY", "change-me")
 SUPER_UPI = os.environ.get("SUPER_UPI", "").strip()          # owners coin recharge-ku kaasu anuppura UPI ID
 COIN_PRICE = float(os.environ.get("COIN_PRICE", "1"))        # 1 coin = evlo rupees
+DEFAULT_COIN_COST = int(os.environ.get("DEFAULT_COIN_COST", "1"))   # pudhu shop: 1 file-ku coin (0 = off)
 PLATFORM_FEE = float(os.environ.get("PLATFORM_FEE", "1"))    # customer-ku oru file-ku (coin on aana shop mattum)
 EXPRESS_SHARE = float(os.environ.get("EXPRESS_SHARE", "50"))   # express fee-la super admin pangu (%)
 REQUIRE_AGENT = os.environ.get("REQUIRE_AGENT", "0") == "1"    # 1 = agent offline na shop auto close
@@ -47,153 +56,25 @@ COUPONS_PER_ORDER = 1      # paid aana oru order-ku super admin create panna cou
 
 
 # ---------------- database ----------------
-def db():
-    c = sqlite3.connect(DB, timeout=10)
-    c.row_factory = sqlite3.Row
-    return c
+# Tables: schema.sql-a Supabase SQL Editor-la run pannanum. Connection: database.py
+UTC_NOW = "(now() at time zone 'utc')"
+# UTC-la save aana time-a India time / date-a maatha
+IST = "({} + interval '330 minutes')"
+TODAY_IST = IST.format(UTC_NOW) + "::date"
 
 
-def add_col(c, table, name, decl):
-    cols = [r["name"] for r in c.execute(f"PRAGMA table_info({table})")]
-    if name not in cols:
-        c.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+def ist_date(col):
+    return IST.format(col) + "::date"
 
 
 def init_db():
+    """Muthal thadava: oru shop-um illana default shop."""
     with db() as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS shops(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT, slug TEXT UNIQUE, phone TEXT DEFAULT '',
-            agent_key TEXT UNIQUE, password_hash TEXT,
-            bw_rate REAL DEFAULT 1.0, color_rate REAL DEFAULT 5.0,
-            duplex_discount REAL DEFAULT 0.2, max_pages INTEGER DEFAULT 100,
-            shop_open INTEGER DEFAULT 1, auto_queue INTEGER DEFAULT 1,
-            status TEXT DEFAULT 'active',
-            agent_seen REAL DEFAULT 0, printer_problem TEXT DEFAULT '',
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        # customer star rating: oru order-ku oru rating
-        c.execute("""CREATE TABLE IF NOT EXISTS ratings(
-            order_id INTEGER PRIMARY KEY, shop_id INTEGER, stars INTEGER,
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        c.execute("""CREATE TABLE IF NOT EXISTS orders(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            token TEXT, filename TEXT, stored TEXT,
-            pages INTEGER, color TEXT, sides TEXT, copies INTEGER,
-            price REAL, status TEXT DEFAULT 'queued',
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        add_col(c, "orders", "note", "TEXT DEFAULT ''")
-        add_col(c, "orders", "warn", "TEXT DEFAULT ''")
-        add_col(c, "orders", "shop_id", "INTEGER DEFAULT 1")
-        add_col(c, "orders", "attempts", "INTEGER DEFAULT 0")
-        add_col(c, "orders", "started", "REAL DEFAULT 0")
-        add_col(c, "orders", "hidden", "INTEGER DEFAULT 0")
-        add_col(c, "orders", "addons", "TEXT DEFAULT ''")
-        add_col(c, "orders", "priority", "INTEGER DEFAULT 0")
-        add_col(c, "orders", "nup", "INTEGER DEFAULT 1")
-        add_col(c, "orders", "delivered_at", "TIMESTAMP")
-        add_col(c, "orders", "paid", "INTEGER DEFAULT 0")
-        add_col(c, "orders", "pay_mode", "TEXT DEFAULT ''")
-        add_col(c, "orders", "paid_at", "TIMESTAMP")
-        add_col(c, "orders", "place", "TEXT DEFAULT ''")      # home / shop
-        add_col(c, "orders", "parts", "TEXT DEFAULT ''")      # ovvoru file-oda pages (edit-ku)
-        add_col(c, "orders", "specs", "TEXT DEFAULT ''")      # ovvoru file: name, pages, colour, copies
-        add_col(c, "shops", "username", "TEXT DEFAULT ''")
-        add_col(c, "shops", "photo_rate", "REAL DEFAULT 30")
-        add_col(c, "shops", "area", "TEXT DEFAULT ''")
-        add_col(c, "shops", "address", "TEXT DEFAULT ''")
-        add_col(c, "shops", "lat", "REAL")
-        add_col(c, "shops", "lng", "REAL")
-        add_col(c, "shops", "bulk_min", "INTEGER DEFAULT 0")
-        add_col(c, "shops", "bulk_bw", "REAL DEFAULT 0")
-        add_col(c, "shops", "bulk_color", "REAL DEFAULT 0")
-        add_col(c, "shops", "addon_staple", "REAL DEFAULT 0")
-        add_col(c, "shops", "addon_spiral", "REAL DEFAULT 0")
-        add_col(c, "shops", "addon_lam", "REAL DEFAULT 0")
-        add_col(c, "shops", "express_fee", "REAL DEFAULT 0")
-        add_col(c, "orders", "express_amt", "REAL DEFAULT 0")   # indha order-la vaangina express fee
-        c.execute("""CREATE TABLE IF NOT EXISTS coupons(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT, kind TEXT, value REAL, min_amount REAL DEFAULT 0,
-            valid_days INTEGER DEFAULT 30, shop_id INTEGER DEFAULT 0,
-            active INTEGER DEFAULT 1,
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        c.execute("""CREATE TABLE IF NOT EXISTS coupon_issues(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            coupon_id INTEGER, code TEXT UNIQUE, order_id INTEGER,
-            expires TIMESTAMP, used INTEGER DEFAULT 0, used_at TIMESTAMP,
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(coupon_id, order_id))""")
-        # brand (GPay etc.) coupons: unique code pool
-        c.execute("""CREATE TABLE IF NOT EXISTS brand_codes(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            coupon_id INTEGER, code TEXT, issue_id INTEGER,
-            UNIQUE(coupon_id, code))""")
-        add_col(c, "coupons", "brand", "TEXT DEFAULT ''")
-        add_col(c, "coupons", "details", "TEXT DEFAULT ''")
-        add_col(c, "coupons", "link", "TEXT DEFAULT ''")
-        add_col(c, "coupons", "shared_code", "TEXT DEFAULT ''")
-        add_col(c, "coupon_issues", "reward_code", "TEXT DEFAULT ''")
-        # pazhaya DB-la order_id UNIQUE irukkum: oru order-ku pala coupons kudukka adha maathuvom
-        old_sql = (c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='coupon_issues'")
-                   .fetchone() or [""])[0] or ""
-        if "order_id INTEGER UNIQUE" in old_sql:
-            c.execute("ALTER TABLE coupon_issues RENAME TO coupon_issues_old")
-            c.execute("""CREATE TABLE coupon_issues(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                coupon_id INTEGER, code TEXT UNIQUE, order_id INTEGER,
-                expires TIMESTAMP, used INTEGER DEFAULT 0, used_at TIMESTAMP,
-                created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                reward_code TEXT DEFAULT '',
-                UNIQUE(coupon_id, order_id))""")
-            c.execute("""INSERT INTO coupon_issues(id,coupon_id,code,order_id,expires,used,used_at,created,reward_code)
-                         SELECT id,coupon_id,code,order_id,expires,used,used_at,created,COALESCE(reward_code,'')
-                         FROM coupon_issues_old""")
-            c.execute("DROP TABLE coupon_issues_old")
-        c.execute("CREATE INDEX IF NOT EXISTS idx_issue_order ON coupon_issues(order_id)")
-        # coins: coin_cost = oru file-ku evlo coin (0 = andha shop-ku coin system off)
-        add_col(c, "shops", "coins", "INTEGER DEFAULT 0")
-        add_col(c, "shops", "coin_cost", "INTEGER DEFAULT 0")
-        # paid "Featured" (Ad) shop: indha date varai
-        add_col(c, "shops", "featured_until", "TEXT DEFAULT ''")
-        c.execute("""CREATE TABLE IF NOT EXISTS featured_log(
-            id INTEGER PRIMARY KEY AUTOINCREMENT, shop_id INTEGER, days INTEGER, amount REAL,
-            until TEXT, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        add_col(c, "orders", "coins_used", "INTEGER DEFAULT 0")
-        c.execute("""CREATE TABLE IF NOT EXISTS coin_log(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            shop_id INTEGER, change INTEGER, balance INTEGER, reason TEXT,
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        # file vandhadhum coin kazhiyum, cancel aanaalum refund illa (pazhaya refund trigger-a edukkurom)
-        c.execute("DROP TRIGGER IF EXISTS coin_refund")
-        add_col(c, "shops", "upi_id", "TEXT DEFAULT ''")      # customer kaasu neraa owner-ku
-        add_col(c, "orders", "fee", "REAL DEFAULT 0")
-        # landing page-la irundhu varra "shop join" requests
-        c.execute("""CREATE TABLE IF NOT EXISTS join_requests(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            shop_name TEXT, owner TEXT, phone TEXT, area TEXT, address TEXT DEFAULT '',
-            printer TEXT DEFAULT '', daily TEXT DEFAULT '', message TEXT DEFAULT '',
-            done INTEGER DEFAULT 0, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        # local ads: super admin enga / entha area-la kaattanum nu mudivu pannuvaar
-        c.execute("""CREATE TABLE IF NOT EXISTS ads(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT, text TEXT DEFAULT '', link TEXT DEFAULT '', image TEXT DEFAULT '',
-            places TEXT DEFAULT '', areas TEXT DEFAULT '', starts TEXT DEFAULT '', ends TEXT DEFAULT '',
-            active INTEGER DEFAULT 1, views INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0,
-            created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        # pazhaya single-shop data -> shop #1
         if not c.execute("SELECT 1 FROM shops LIMIT 1").fetchone():
-            c.execute("""INSERT INTO shops(name,slug,agent_key,password_hash)
-                         VALUES(?,?,?,?)""",
-                      ("My Shop", "default", DEFAULT_AGENT_KEY,
-                       generate_password_hash(DEFAULT_ADMIN_PASSWORD)))
-            try:
-                old = {r["k"]: r["v"] for r in c.execute("SELECT k,v FROM settings")}
-                for k in ("bw_rate", "color_rate", "duplex_discount", "max_pages"):
-                    if k in old:
-                        c.execute(f"UPDATE shops SET {k}=? WHERE id=1", (float(old[k]),))
-            except sqlite3.OperationalError:
-                pass
-        c.execute("UPDATE shops SET username='admin' WHERE id=1 AND (username IS NULL OR username='')")
+            c.execute("""INSERT INTO shops(name,slug,username,agent_key,password_hash,coin_cost)
+                         VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING""",
+                      ("My Shop", "default", "admin", DEFAULT_AGENT_KEY,
+                       generate_password_hash(DEFAULT_ADMIN_PASSWORD), DEFAULT_COIN_COST))
         c.execute("UPDATE shops SET username=slug WHERE username IS NULL OR username=''")
 
 
@@ -205,8 +86,14 @@ def get_shop(slug):
     return s
 
 
+def out_of_coins(s):
+    """Coin system on (coin_cost > 0) aana shop-la oru file-ku kooda coin illaya?"""
+    cost = s["coin_cost"] or 0
+    return cost > 0 and (s["coins"] or 0) < cost
+
+
 def shop_is_open(s):
-    if s["status"] != "active" or not s["shop_open"]:
+    if s["status"] != "active" or not s["shop_open"] or out_of_coins(s):
         return False
     if REQUIRE_AGENT and time.time() - (s["agent_seen"] or 0) > AGENT_TIMEOUT:
         return False
@@ -245,7 +132,7 @@ def best_seller_id(c):
     """Kadaisi BEST_DAYS naal-la adhigam online orders mudicha active shop (walk-in serkkaadhu)."""
     r = c.execute("""SELECT o.shop_id, COUNT(*) n FROM orders o JOIN shops s ON s.id=o.shop_id
                      WHERE s.status='active' AND o.status IN ('ready','delivered') AND o.filename!=?
-                       AND o.created >= datetime('now', ?)
+                       AND o.created >= (now() at time zone 'utc') + ?::interval
                      GROUP BY o.shop_id ORDER BY n DESC, o.shop_id LIMIT 1""",
                   (WALKIN, f"-{BEST_DAYS} days")).fetchone()
     return r["shop_id"] if r and r["n"] >= BEST_MIN else None
@@ -283,16 +170,16 @@ def issue_coupon(c, order):
                 reward, pool_id = b["code"], b["id"]
         for _ in range(5):
             code = "CP" + secrets.token_hex(3).upper()
-            try:
-                cur = c.execute("INSERT INTO coupon_issues(coupon_id,code,order_id,expires,reward_code) "
-                                "VALUES(?,?,?,datetime('now', ?),?)",
-                                (k["id"], code, order["id"],
-                                 f"+{int(k['valid_days'] or 30)} days", reward))
-            except sqlite3.IntegrityError:
+            new = c.execute("INSERT INTO coupon_issues(coupon_id,code,order_id,expires,reward_code) "
+                            "VALUES(?,?,?,(now() at time zone 'utc') + ?::interval,?) "
+                            "ON CONFLICT DO NOTHING RETURNING id",
+                            (k["id"], code, order["id"],
+                             f"+{int(k['valid_days'] or 30)} days", reward)).fetchone()
+            if not new:
                 continue
             if pool_id and c.execute("UPDATE brand_codes SET issue_id=? WHERE id=? AND issue_id IS NULL",
-                                     (cur.lastrowid, pool_id)).rowcount == 0:
-                c.execute("DELETE FROM coupon_issues WHERE id=?", (cur.lastrowid,))
+                                     (new["id"], pool_id)).rowcount == 0:
+                c.execute("DELETE FROM coupon_issues WHERE id=?", (new["id"],))
                 break           # andha code vera order-ku poiduchu, next coupon try pannu
             given += 1
             break
@@ -305,7 +192,7 @@ def find_coupon(c, s, code, price):
         return None, 0.0, None
     row = c.execute("""SELECT i.id, k.kind, k.value, k.min_amount FROM coupon_issues i
                        JOIN coupons k ON k.id=i.coupon_id
-                       WHERE i.code=? AND i.used=0 AND i.expires>datetime('now')
+                       WHERE i.code=? AND i.used=0 AND i.expires>(now() at time zone 'utc')
                          AND k.kind IN ('percent','flat')
                          AND k.shop_id IN (0,?)""", (code, s["id"])).fetchone()
     if not row:
@@ -581,10 +468,7 @@ def blank_pages(path):
 def remove_file(stored):
     if not stored:          # walk-in orders-la file illa
         return
-    try:
-        os.remove(os.path.join(UPLOADS, stored))
-    except FileNotFoundError:
-        pass
+    storage.delete(UPLOADS, stored)
 
 
 # ---------------- customer side ----------------
@@ -602,7 +486,7 @@ def home():
                   best=r["id"] == best, featured=is_featured(r), name=r["name"], slug=r["slug"], area=r["area"] or "", address=r["address"] or "",
                   lat=r["lat"], lng=r["lng"], open=shop_is_open(r),
                   bw=r["bw_rate"], color=r["color_rate"], problem=r["printer_problem"] or "")
-             for r in rows]
+             for r in rows if not out_of_coins(r)]     # coin theernthaa list-la kaattaadhu
     return render_template("home.html", shops=shops)
 
 
@@ -651,9 +535,14 @@ def save_order(s, filename, stored, pages, color, sides, copies, price, note, wa
     place = request.form.get("place", "")
     if place not in ("home", "shop"):
         place = ""
-    # auto print: kadai-la irundhu (place == "shop") vara orders-ku mattum.
-    # Home / vera place-na owner Print azhuthanum
-    status = "queued" if (s["auto_queue"] and place == "shop") else "waiting"
+    # Pay pannaama print pogaadhu: owner Cash / UPI confirm pannumbodhu dhaan queue-ku povum
+    status = "waiting"
+    try:
+        storage.put(UPLOADS, stored)
+    except Exception as e:
+        app.logger.warning("Storage upload failed: %s", e)
+        remove_file(stored)
+        return jsonify(error="File save panna mudiyala. Thirumba try pannunga"), 503
     with db() as c:
         row, off, err = find_coupon(c, s, request.form.get("coupon", ""), price)
         if err:
@@ -1085,7 +974,7 @@ def rate_order(slug, token):
                       (s["id"], token.upper())).fetchone()
         if not r:
             return jsonify(error="Print mudinja apram rating kudunga"), 400
-        if c.execute("INSERT OR IGNORE INTO ratings(order_id,shop_id,stars) VALUES(?,?,?)",
+        if c.execute("INSERT INTO ratings(order_id,shop_id,stars) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                      (r["id"], s["id"], stars)).rowcount == 0:
             return jsonify(error="Already rating kuduthuteenga"), 400
     return jsonify(ok=True)
@@ -1141,11 +1030,14 @@ def agent_next():
         c.execute("UPDATE orders SET status='failed' WHERE shop_id=? AND status='printing' "
                   "AND started>0 AND started<? AND attempts>=?",
                   (s["id"], now - STUCK_AFTER, MAX_ATTEMPTS))
+        # pay pannaadha order queue-la irundhaa thirumba Waiting-ku
+        c.execute("UPDATE orders SET status='waiting' WHERE shop_id=? AND status='queued' AND paid=0",
+                  (s["id"],))
         # pazhaya agent mixed order-a thappa print pannum, adhunaala avanukku kudukka koodaadhu
         can_mix = "files" in request.headers.get("X-Agent-Features", "")
-        r = c.execute("SELECT * FROM orders WHERE shop_id=? AND status='queued' "
+        r = c.execute("SELECT * FROM orders WHERE shop_id=? AND status='queued' AND paid=1 "
                       + ("" if can_mix else "AND color!='mixed' ")
-                      + "ORDER BY priority DESC, id LIMIT 1", (s["id"],)).fetchone()
+                      + "ORDER BY priority DESC, id LIMIT 1 FOR UPDATE SKIP LOCKED", (s["id"],)).fetchone()
         if not r:
             return jsonify(job=None)
         c.execute("UPDATE orders SET status='printing', started=?, attempts=attempts+1 WHERE id=?",
@@ -1167,9 +1059,10 @@ def agent_file(oid):
     s = agent_shop()
     with db() as c:
         r = c.execute("SELECT stored FROM orders WHERE id=? AND shop_id=?", (oid, s["id"])).fetchone()
-    if not r:
+    data = storage.read(UPLOADS, r["stored"]) if r else None
+    if data is None:
         abort(404)
-    return send_file(os.path.join(UPLOADS, r["stored"]))
+    return send_file(io.BytesIO(data), mimetype="application/pdf", download_name="job.pdf")
 
 
 @app.route("/agent/done/<int:oid>", methods=["POST"])
@@ -1241,25 +1134,25 @@ def admin(slug):
             rows = c.execute("""SELECT * FROM orders WHERE shop_id=? AND hidden=0 AND
                                 (status IN ('waiting','queued','printing','failed')
                                  OR ((status='ready' OR (status='delivered' AND paid=0))
-                                     AND created >= datetime('now', ?))
-                                 OR COALESCE(delivered_at, created) >= datetime('now', ?))
+                                     AND created >= (now() at time zone 'utc') + ?::interval)
+                                 OR COALESCE(delivered_at, created) >= (now() at time zone 'utc') + ?::interval)
                                 ORDER BY id DESC LIMIT 100""",
                              (s["id"], f"-{READY_VISIBLE_HR} hours",
                               f"-{DONE_VISIBLE_MIN} minutes")).fetchall()
-        t = c.execute("""SELECT COUNT(*) n, COALESCE(SUM(pages*copies),0) pg, COALESCE(SUM(price),0) rev
-                         FROM orders WHERE shop_id=? AND date(created,'localtime')=? AND status IN ('ready','delivered','printing','queued')""",
+        t = c.execute(f"""SELECT COUNT(*) n, COALESCE(SUM(pages*copies),0) pg, COALESCE(SUM(price),0) rev
+                         FROM orders WHERE shop_id=? AND {ist_date('created')}=? AND status IN ('ready','delivered','printing','queued')""",
                       (s["id"], today)).fetchone()
-        money = c.execute("""SELECT
+        money = c.execute(f"""SELECT
                   COALESCE(SUM(CASE WHEN pay_mode='cash' THEN price END),0) cash,
                   COALESCE(SUM(CASE WHEN pay_mode='upi' THEN price END),0) upi
-                  FROM orders WHERE shop_id=? AND paid=1 AND date(paid_at,'localtime')=?""",
+                  FROM orders WHERE shop_id=? AND paid=1 AND {ist_date('paid_at')}=?""",
                   (s["id"], today)).fetchone()
-        due = c.execute("""SELECT COALESCE(SUM(price),0) FROM orders WHERE shop_id=? AND paid=0
-                  AND date(created,'localtime')=? AND status IN ('ready','delivered','printing','queued')""",
+        due = c.execute(f"""SELECT COALESCE(SUM(price),0) FROM orders WHERE shop_id=? AND paid=0
+                  AND {ist_date('created')}=? AND status IN ('ready','delivered','printing','queued')""",
                   (s["id"], today)).fetchone()[0]
         # FIX: list-oda same window (READY_VISIBLE_HR) + hidden=0, so card count = list count
         pending = c.execute("SELECT COUNT(*) FROM orders WHERE shop_id=? AND status='ready' "
-                            "AND hidden=0 AND created >= datetime('now', ?)",
+                            "AND hidden=0 AND created >= (now() at time zone 'utc') + ?::interval",
                             (s["id"], f"-{READY_VISIBLE_HR} hours")).fetchone()[0]
     with db() as c:
         rating = shop_ratings(c).get(s["id"], (0, 0))
@@ -1359,18 +1252,20 @@ def admin_order(slug, oid, action):
         r = c.execute("SELECT * FROM orders WHERE id=? AND shop_id=?", (oid, s["id"])).fetchone()
         if not r:
             abort(404)
-        path = os.path.join(UPLOADS, r["stored"])
         walkin = r["status"] == "delivered" and r["filename"] == WALKIN
         if action in ("paid_cash", "paid_upi") and r["status"] != "cancelled" and not r["paid"]:
             c.execute("UPDATE orders SET paid=1, pay_mode=?, paid_at=CURRENT_TIMESTAMP WHERE id=?",
                       (action[5:], oid))
             issue_coupon(c, r)
+            if r["status"] == "waiting" and storage.exists(UPLOADS, r["stored"]):   # paid aanadhum print
+                c.execute("UPDATE orders SET status='queued' WHERE id=? AND status='waiting'", (oid,))
         elif action == "unpaid" and r["paid"]:
             c.execute("UPDATE orders SET paid=0, pay_mode='', paid_at=NULL WHERE id=?", (oid,))
             # thappa paid mark pannina, use aagaadha coupon-a edukkanum (brand code thirumba pool-ku povum)
             c.execute("UPDATE brand_codes SET issue_id=NULL WHERE issue_id IN "
                       "(SELECT id FROM coupon_issues WHERE order_id=? AND used=0)", (oid,))
             c.execute("DELETE FROM coupon_issues WHERE order_id=? AND used=0", (oid,))
+            c.execute("UPDATE orders SET status='waiting' WHERE id=? AND status='queued'", (oid,))
         elif (action == "cancel" and not r["paid"]         # paid-na mudhalla Paid undo pannanum
                 and (r["status"] in ("waiting", "queued", "failed") or walkin)):
             c.execute("UPDATE orders SET status='cancelled' WHERE id=?", (oid,))
@@ -1379,9 +1274,9 @@ def admin_order(slug, oid, action):
             c.execute("UPDATE orders SET status='ready' WHERE id=? "
                       "AND status IN ('waiting','queued','printing','failed')", (oid,))
             remove_file(r["stored"])
-        elif action == "print" and r["status"] == "waiting" and os.path.isfile(path):
+        elif action == "print" and r["status"] == "waiting" and r["paid"] and storage.exists(UPLOADS, r["stored"]):
             c.execute("UPDATE orders SET status='queued' WHERE id=? AND status='waiting'", (oid,))
-        elif action == "retry" and r["status"] == "failed" and os.path.isfile(path):
+        elif action == "retry" and r["status"] == "failed" and r["paid"] and storage.exists(UPLOADS, r["stored"]):
             c.execute("UPDATE orders SET status='queued', attempts=0 WHERE id=?", (oid,))
         elif action == "deliver" and r["status"] == "ready":
             c.execute("UPDATE orders SET status='delivered', delivered_at=CURRENT_TIMESTAMP WHERE id=?",
@@ -1402,8 +1297,7 @@ def admin_edit(slug, oid):
         r = c.execute("SELECT * FROM orders WHERE id=? AND shop_id=?", (oid, s["id"])).fetchone()
     if not r:
         abort(404)
-    path = os.path.join(UPLOADS, r["stored"])
-    if r["status"] != "waiting" or r["paid"] or not os.path.isfile(path):
+    if r["status"] != "waiting" or r["paid"] or not storage.exists(UPLOADS, r["stored"]):
         session["admin_msg"] = f"{r['token']}: edit panna mudiyaadhu (Waiting + Paid illaadha order mattum)"
         return back
     sides = request.form.get("sides", r["sides"])
@@ -1451,8 +1345,10 @@ def admin_edit(slug, oid):
     price = round(price + (r["fee"] or 0), 2)
     if len(counts) > 1:
         try:
+            path = storage.fetch(UPLOADS, r["stored"])
             remerge(path, counts, (r["sides"] == "double" and r["color"] != "mixed", r["copies"]),
                     (sides == "double" and color != "mixed", copies))
+            storage.put(UPLOADS, r["stored"])
         except Exception as e:
             app.logger.warning("Edit remerge failed: %s", e)
             session["admin_msg"] = f"{r['token']}: file-a maatha mudiyala"
@@ -1528,10 +1424,10 @@ def admin_file(slug, oid):
     s = admin_shop(slug)
     with db() as c:
         r = c.execute("SELECT stored FROM orders WHERE id=? AND shop_id=?", (oid, s["id"])).fetchone()
-    path = os.path.join(UPLOADS, r["stored"]) if r else ""
-    if not os.path.isfile(path):
+    data = storage.read(UPLOADS, r["stored"]) if r else None
+    if data is None:
         abort(404)
-    res = send_file(path, mimetype="application/pdf", max_age=0)
+    res = send_file(io.BytesIO(data), mimetype="application/pdf", max_age=0)
     res.headers["Cache-Control"] = "no-store"
     return res
 
@@ -1623,10 +1519,10 @@ def super_panel():
     if session.get("super") is not True:
         return render_template("super_login.html", error=session.pop("super_err", None))
     live = "status NOT IN ('cancelled','failed')"
-    today = "date(created,'localtime')=date('now','localtime')"
+    today = f"{ist_date('created')}={TODAY_IST}"
     with db() as c:
         rows = c.execute("SELECT * FROM shops ORDER BY id").fetchall()
-        jreqs = c.execute("""SELECT *, datetime(created,'localtime') "when" FROM join_requests
+        jreqs = c.execute(f"""SELECT *, to_char({IST.format('created')}, 'YYYY-MM-DD HH24:MI:SS') "when" FROM join_requests
                              WHERE done=0 ORDER BY id DESC LIMIT 20""").fetchall()
         # request-la irundhu one-click shop create: slug / password suggest panrom (maathalaam)
         adrows = c.execute("SELECT * FROM ads ORDER BY active DESC, id DESC").fetchall()
@@ -1654,7 +1550,7 @@ def super_panel():
             t[k] += d[k]
     with db() as c:
         ratings, best = shop_ratings(c), best_seller_id(c)
-        flog = c.execute("""SELECT l.*, date(l.created,'localtime') "when", s.name FROM featured_log l
+        flog = c.execute(f"""SELECT l.*, to_char({IST.format('l.created')}, 'YYYY-MM-DD') "when", s.name FROM featured_log l
                             JOIN shops s ON s.id=l.shop_id ORDER BY l.id DESC LIMIT 50""").fetchall()
         ftotal = c.execute("SELECT COALESCE(SUM(amount),0) FROM featured_log").fetchone()[0]
     for d in shops:
@@ -1681,19 +1577,20 @@ EXPRESS_KEYS = ("today_n", "today", "month", "month_paid", "last", "last_paid")
 
 def express_report():
     """Shop vaariya express amount: innaikku, indha maasam, pona maasam (cancel / fail serkaadhu)."""
-    today = "date(created,'localtime')=date('now','localtime')"
-    month = "date(created,'localtime')>=date('now','localtime','start of month')"
-    last = ("date(created,'localtime')>=date('now','localtime','start of month','-1 month') AND "
-            "date(created,'localtime')<date('now','localtime','start of month')")
+    today = f"{ist_date('created')}={TODAY_IST}"
+    first = f"date_trunc('month', {TODAY_IST})"
+    month = f"{ist_date('created')}>={first}"
+    last = (f"{ist_date('created')}>={first} - interval '1 month' AND "
+            f"{ist_date('created')}<{first}")
 
     def total(cond, value="express_amt"):
         return f"COALESCE(SUM(CASE WHEN {cond} THEN {value} END),0)"
 
     with db() as c:
         found = {r["shop_id"]: dict(r) for r in c.execute(f"""
-            SELECT shop_id, {total(today, 1)} today_n, {total(today)} today,
-                   {total(month)} month, {total(month + ' AND paid=1')} month_paid,
-                   {total(last)} last, {total(last + ' AND paid=1')} last_paid
+            SELECT shop_id, {total(today, 1)} AS today_n, {total(today)} AS today,
+                   {total(month)} AS month, {total(month + ' AND paid=1')} AS month_paid,
+                   {total(last)} AS last, {total(last + ' AND paid=1')} AS last_paid
             FROM orders WHERE express_amt>0 AND status NOT IN ('cancelled','failed')
             GROUP BY shop_id""")}
         ids = [r["id"] for r in c.execute("SELECT id FROM shops")]
@@ -1722,13 +1619,13 @@ def daily_orders(days, shop_id=0):
     done = "status IN ('ready','delivered')"
     with db() as c:
         found = {r["d"]: dict(r) for r in c.execute(f"""
-            SELECT date(created,'localtime') d,
+            SELECT to_char({IST.format('created')}, 'YYYY-MM-DD') d,
                    COUNT(*) up,
                    SUM(CASE WHEN {done} THEN 1 ELSE 0 END) pr,
                    SUM(CASE WHEN {done} THEN pages*copies ELSE 0 END) pg,
                    SUM(CASE WHEN status IN ('waiting','queued','printing') THEN 1 ELSE 0 END) wait,
                    SUM(CASE WHEN status IN ('cancelled','failed') THEN 1 ELSE 0 END) bad
-            FROM orders WHERE filename!=? AND date(created,'localtime')>=? AND (?=0 OR shop_id=?)
+            FROM orders WHERE filename!=? AND {ist_date('created')}>=? AND (?=0 OR shop_id=?)
             GROUP BY d""", (WALKIN, first.isoformat(), shop_id, shop_id))}
     out = []
     for i in range(days):
@@ -1767,7 +1664,7 @@ def super_coins():
     super_only()
     with db() as c:
         shops = c.execute("SELECT * FROM shops ORDER BY id").fetchall()
-        log = c.execute("""SELECT l.*, datetime(l.created,'localtime') "when", s.name FROM coin_log l
+        log = c.execute(f"""SELECT l.*, to_char({IST.format('l.created')}, 'YYYY-MM-DD HH24:MI:SS') "when", s.name FROM coin_log l
                            JOIN shops s ON s.id=l.shop_id ORDER BY l.id DESC LIMIT 50""").fetchall()
     return render_template_string(COINS_HTML, shops=shops, log=log, msg=session.pop("coin_msg", None))
 
@@ -1839,7 +1736,7 @@ def super_featured():
     with db() as c:
         shops = c.execute("SELECT id,name,COALESCE(featured_until,'') featured_until FROM shops "
                           "WHERE status='active' ORDER BY name").fetchall()
-        log = c.execute("""SELECT l.*, date(l.created,'localtime') "when", s.name FROM featured_log l
+        log = c.execute(f"""SELECT l.*, to_char({IST.format('l.created')}, 'YYYY-MM-DD') "when", s.name FROM featured_log l
                            JOIN shops s ON s.id=l.shop_id ORDER BY l.id DESC LIMIT 50""").fetchall()
         total = c.execute("SELECT COALESCE(SUM(amount),0) FROM featured_log").fetchone()[0]
     return render_template_string(FEATURED_HTML, shops=shops, log=log, total=total, price=FEATURED_PRICE,
@@ -1900,21 +1797,15 @@ def upload_files():
         owner = {r["stored"]: r["status"] for r in
                  c.execute("SELECT stored,status FROM orders WHERE stored!=''")}
     out = []
-    for e in os.scandir(UPLOADS):
-        try:
-            if not e.is_file():
-                continue
-            info = e.stat()
-        except FileNotFoundError:
-            continue
-        status = owner.get(e.name)
+    for name, size, mtime in storage.listing(UPLOADS):
+        status = owner.get(name)
         if status in PENDING:
             kind = "pending"
-        elif status or time.time() - info.st_mtime > FRESH:
+        elif status or time.time() - mtime > FRESH:
             kind = "junk"
         else:
             kind = "fresh"
-        out.append((e.name, info.st_size, kind))
+        out.append((name, size, kind))
     return out
 
 
@@ -1927,8 +1818,9 @@ def storage_info():
     disk = shutil.disk_usage(BASE)
     with db() as c:
         records = c.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+        dbsize = c.execute("SELECT pg_database_size(current_database())").fetchone()[0]
     info.update(files=len(files), total=sum(f[1] for f in files), records=records,
-                db=os.path.getsize(DB), free=disk.free, disk=disk.total)
+                db=dbsize, free=disk.free, disk=disk.total)
     return info
 
 
@@ -1944,23 +1836,19 @@ def super_clean():
             return redirect(url_for("super_panel"))
         # print aagittu irukkura order-a thodaadhu; matha pending: paid -> failed, illana cancelled
         with db() as c:
-            c.execute("BEGIN IMMEDIATE")        # naduvula agent job edukka koodaadhu
             where = "status IN ('waiting','queued','failed') AND stored!=''"
-            names = [r["stored"] for r in c.execute(f"SELECT stored FROM orders WHERE {where}")]
+            names = [r["stored"] for r in c.execute(f"SELECT stored FROM orders WHERE {where} FOR UPDATE")]   # lock: agent edukka koodaadhu
             c.execute("UPDATE orders SET status=CASE WHEN paid=1 THEN 'failed' ELSE 'cancelled' END, "
                       f"stored='' WHERE {where}")
+        sizes = {f[0]: f[1] for f in storage.listing(UPLOADS)}
         for name in names:
-            path = os.path.join(UPLOADS, name)
-            if os.path.isfile(path):
-                n, freed = n + 1, freed + os.path.getsize(path)
+            if name in sizes:
+                n, freed = n + 1, freed + sizes[name]
                 remove_file(name)
     for name, size, kind in upload_files():
         if kind != "junk":
             continue
-        try:
-            os.remove(os.path.join(UPLOADS, name))
-        except OSError:
-            continue
+        remove_file(name)
         with db() as c:
             c.execute("UPDATE orders SET stored='' WHERE stored=?", (name,))
         n += 1
@@ -1979,18 +1867,12 @@ def super_purge():
         return redirect(url_for("super_panel"))
     # pending orders-um, kaasu vaangi print aagaadha (failed + paid) orders-um irukkum
     where = ("status IN ('ready','delivered','cancelled','failed') AND NOT (status='failed' AND paid=1) "
-             "AND created < datetime('now', ?)")
+             "AND created < (now() at time zone 'utc') + ?::interval")
     arg = (f"-{days} days",)
     with db() as c:
         for r in c.execute(f"SELECT stored FROM orders WHERE {where}", arg).fetchall():
             remove_file(r["stored"])
         n = c.execute(f"DELETE FROM orders WHERE {where}", arg).rowcount
-    try:
-        v = sqlite3.connect(DB, timeout=10, isolation_level=None)
-        v.execute("VACUUM")             # database file size kuraiya
-        v.close()
-    except sqlite3.Error as e:
-        app.logger.warning("Vacuum failed: %s", e)
     session["super_msg"] = f"{days} naalaikku munnadi irundha {n} order records delete aachu"
     return redirect(url_for("super_panel"))
 
@@ -2033,18 +1915,18 @@ def super_new():
                 session["super_msg"] = "Andha username already irukku"
                 return redirect(url_for("super_panel"))
             c.execute("""INSERT INTO shops(name,slug,username,phone,area,address,agent_key,
-                                           password_hash,auto_queue) VALUES(?,?,?,?,?,?,?,?,0)""",
+                                           password_hash,auto_queue,coin_cost) VALUES(?,?,?,?,?,?,?,?,0,?)""",
                       (name, slug, username, request.form.get("phone", "")[:20],
                        " ".join(request.form.get("area", "").split())[:80],
                        " ".join(request.form.get("address", "").split())[:120],
-                       key, generate_password_hash(pw)))
+                       key, generate_password_hash(pw), DEFAULT_COIN_COST))
             rid = request.form.get("req_id", 0, type=int)      # join request-la irundhu vandhaa done-nu mark
             if rid:
                 c.execute("UPDATE join_requests SET done=1 WHERE id=?", (rid,))
         session["super_msg"] = (f"Created <b>{name}</b><br>Owner login: /login &nbsp; username: <code>{username}</code><br>"
                                 f"Customer URL: /s/{slug}/<br>"
                                 f"Agent key (shop PC .env-la podunga): <code>{key}</code>")
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         session["super_msg"] = "Andha slug already irukku"
     return redirect(url_for("super_panel"))
 
@@ -2135,10 +2017,12 @@ def super_coupon_new():
         return redirect(url_for("super_panel"))
     with db() as c:
         cur = c.execute("INSERT INTO coupons(name,kind,value,min_amount,valid_days,shop_id,"
-                        "brand,details,link,shared_code) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        "brand,details,link,shared_code) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING id",
                         (name, kind, value, minimum, days, shop, brand, details, link, shared))
+        coupon_id = cur.fetchone()["id"]
         for cd in codes:
-            c.execute("INSERT OR IGNORE INTO brand_codes(coupon_id,code) VALUES(?,?)", (cur.lastrowid, cd))
+            c.execute("INSERT INTO brand_codes(coupon_id,code) VALUES(?,?) ON CONFLICT DO NOTHING",
+                      (coupon_id, cd))
     if kind == "brand":
         session["super_msg"] = (f"Brand coupon <b>{name}</b> ({brand}) ready: "
                                 + ("ore shared code" if shared else f"{len(codes)} unique codes"))
@@ -2242,7 +2126,7 @@ button{padding:7px 14px}</style>
 def super_requests():
     super_only()
     with db() as c:
-        rows = c.execute("""SELECT *, datetime(created,'localtime') "when" FROM join_requests
+        rows = c.execute(f"""SELECT *, to_char({IST.format('created')}, 'YYYY-MM-DD HH24:MI:SS') "when" FROM join_requests
                             ORDER BY done, id DESC LIMIT 200""").fetchall()
     return render_template_string(REQUESTS_HTML, rows=rows)
 
@@ -2304,10 +2188,7 @@ def img_ext(data):
 
 def drop_ad_img(name):
     if name:
-        try:
-            os.remove(os.path.join(ADS_DIR, os.path.basename(name)))
-        except OSError:
-            pass
+        storage.delete(ADS_DIR, os.path.basename(name))
 
 
 def fetch_image(url):
@@ -2353,10 +2234,11 @@ def ads_report(adrows):
 def ads_for(place, area):
     area = (area or "").strip().lower()
     with db() as c:
+        today = datetime.date.today().isoformat()
         rows = c.execute("""SELECT * FROM ads WHERE active=1 AND (',' || places || ',') LIKE ?
-                            AND (starts='' OR starts<=date('now','localtime'))
-                            AND (ends='' OR ends>=date('now','localtime'))""",
-                         (f"%,{place},%",)).fetchall()
+                            AND (starts='' OR starts<=?)
+                            AND (ends='' OR ends>=?)""",
+                         (f"%,{place},%", today, today)).fetchall()
     out = []
     for r in rows:
         wanted = [x.strip().lower() for x in (r["areas"] or "").split(",") if x.strip()]
@@ -2391,11 +2273,12 @@ def api_ads():
 def ad_img(aid):
     with db() as c:
         r = c.execute("SELECT image FROM ads WHERE id=?", (aid,)).fetchone()
-    path = os.path.join(ADS_DIR, os.path.basename(r["image"])) if r and r["image"] else ""
-    if not path or not os.path.isfile(path):
+    name = os.path.basename(r["image"]) if r and r["image"] else ""
+    data = storage.read(ADS_DIR, name)
+    if data is None:
         abort(404)
-    mime = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[path.rsplit(".", 1)[-1]]
-    resp = send_file(path, mimetype=mime, max_age=3600)
+    mime = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[name.rsplit(".", 1)[-1]]
+    resp = send_file(io.BytesIO(data), mimetype=mime, max_age=3600)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     return resp
 
@@ -2479,6 +2362,12 @@ def super_ad_save():
             name = uuid.uuid4().hex + "." + img_ext(data)
             with open(os.path.join(ADS_DIR, name), "wb") as fh:
                 fh.write(data)
+            try:
+                storage.put(ADS_DIR, name)
+            except Exception as e:
+                app.logger.warning("Ad image upload failed: %s", e)
+                drop_ad_img(name)
+                name, err = "", "Image save panna mudiyala. Thirumba try pannunga"
     if err:
         session["super_msg"] = err
         return back
@@ -2529,12 +2418,16 @@ def sweep_orphans():
     with db() as c:
         known = {r["stored"] for r in c.execute("SELECT stored FROM orders WHERE stored!=''")}
     now = time.time()
-    for e in os.scandir(UPLOADS):
-        try:
-            if e.is_file() and e.name not in known and now - e.stat().st_mtime > ORPHAN_AFTER:
-                os.remove(e.path)
-        except OSError:
-            continue
+    for name, _, mtime in storage.listing(UPLOADS):
+        if name not in known and now - mtime > ORPHAN_AFTER:
+            remove_file(name)
+    if storage.ON:          # pathila ninna local temp files
+        for e in os.scandir(UPLOADS):
+            try:
+                if e.is_file() and e.name not in known and now - e.stat().st_mtime > ORPHAN_AFTER:
+                    os.remove(e.path)
+            except OSError:
+                continue
 
 
 def cleanup_loop():
@@ -2552,8 +2445,8 @@ def cleanup_loop():
                 c.execute("UPDATE orders SET status='cancelled' WHERE created<? AND status IN ('waiting','queued')",
                           (cutoff,))
             with db() as c:
-                # expired aana customer coupons mattum delete (expire aagaadhadhu, use aanaalum irukkum)
-                c.execute("DELETE FROM coupon_issues WHERE expires<datetime('now')")
+                # expire aagi use pannaadha coupons mattum delete; use pannina record irukkum
+                c.execute("DELETE FROM coupon_issues WHERE used=0 AND expires<(now() at time zone 'utc')")
             sweep_orphans()         # DB-la illaadha pazhaya files-um 24 hr-kulla poidum
         except Exception as e:
             app.logger.warning("Cleanup failed: %s", e)

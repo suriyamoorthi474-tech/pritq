@@ -32,6 +32,10 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
 .search input{flex:1}
 .board{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
 .col{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:10px}
+.c-amber{--c:var(--amber)}
+.c-blue{--c:var(--blue)}
+.c-lime{--c:var(--lime)}
+.c-line{--c:var(--line)}
 .col>h2{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
 .order{background:#fff;color:var(--ink);border-radius:12px;padding:11px;margin-bottom:9px;overflow-wrap:anywhere}
 .order.fail{outline:3px solid var(--red)}
@@ -71,11 +75,12 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
 </head>
 <body data-q="{{ q }}">
 <div class="wrap">
+  {% set no_coins = shop.coin_cost and (shop.coins or 0) < shop.coin_cost %}
   <header>
     <h1>{{ shop.name }}</h1>
     <div class="tools">
       <form method="post" action="{{ base }}/admin/toggle">
-        <button class="btn {{ 'main' if shop.shop_open else 'red' }}">{{ 'Shop OPEN (close panna)' if shop.shop_open else 'Shop CLOSED (open panna)' }}</button>
+        <button class="btn {{ 'main' if shop.shop_open and not no_coins else 'red' }}">{{ 'Shop CLOSED (coins illa)' if no_coins else ('Shop OPEN (close panna)' if shop.shop_open else 'Shop CLOSED (open panna)') }}</button>
       </form>
       <button class="btn" id="sound" type="button">Voice alert: OFF</button>
       <button class="btn" id="counterBtn" type="button">Counter screen</button>
@@ -89,7 +94,16 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
 <div id="live">
   {% if problem %}<div class="bar" role="alert">PRINTER PROBLEM: {{ problem }}</div>{% endif %}
   {% if not agent_online %}<div class="bar" role="alert">Print agent OFFLINE. Shop PC-la agent odudha nu paarunga.</div>{% endif %}
-  {% if shop.coin_cost and (shop.coins or 0) < shop.coin_cost * 10 %}<div class="bar info">Coins kammiya irukku: {{ shop.coins }}. Recharge pannunga.</div>{% endif %}
+  {% if shop.coin_cost and (shop.coins or 0) < shop.coin_cost %}
+    <div class="bar" role="alert">
+      <div style="font-size:19px">Recharge and open the shop</div>
+      <div style="font-weight:600;margin:4px 0">Coins: {{ shop.coins or 0 }}. 1 file-ku {{ shop.coin_cost }} coin venum. Adhuvarai shop close, customers-ku theriyaadhu.</div>
+      {% if super_upi %}
+        <div style="margin-bottom:8px">UPI ID: {{ super_upi }} (1 coin = &#8377;{{ '%g' % coin_price }})</div>
+        <a class="btn main" href="upi://pay?pa={{ super_upi|urlencode }}&amp;cu=INR&amp;tn={{ ('Coins ' ~ shop.name)|urlencode }}">Recharge pannunga</a>
+      {% else %}<div>Recharge-ku admin-a contact pannunga.</div>{% endif %}
+    </div>
+  {% elif shop.coin_cost and (shop.coins or 0) < shop.coin_cost * 10 %}<div class="bar info">Coins kammiya irukku: {{ shop.coins }}. Recharge pannunga.</div>{% endif %}
 
   {% set paid_total = money.cash + money.upi %}
   {% set all_total = paid_total + due %}
@@ -97,7 +111,7 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
   {% set b = (paid_total / all_total * 100) if all_total else 0 %}
   <div class="stats">
     <div class="stat"><small>Innaikku orders</small><b>{{ today.n }}</b><small>{{ today.pg }} pages, &#8377;{{ '%g' % today.rev|round(2) }}</small></div>
-    <div class="stat"><span class="ring" style="background:conic-gradient(var(--lime) 0 {{ a }}%,var(--blue) 0 {{ b }}%,var(--amber) 0 {{ 100 if all_total else 0 }}%,var(--line) 0)"></span>
+    <div class="stat"><span class="ring" data-a="{{ a }}" data-b="{{ b }}" data-end="{{ 100 if all_total else 0 }}"></span>
       <small style="color:var(--lime)">Cash</small><b>&#8377;{{ '%g' % money.cash|round(2) }}</b></div>
     <div class="stat"><small style="color:var(--blue)">UPI</small><b>&#8377;{{ '%g' % money.upi|round(2) }}</b></div>
     <div class="stat"><small style="color:var(--amber)">Baaki (due)</small><b>&#8377;{{ '%g' % due|round(2) }}</b></div>
@@ -133,11 +147,11 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
       {% if r.note %}<div class="note">{{ r.note }}</div>{% endif %}
       {% if r.warn %}<div class="note">&#9888; {{ r.warn }}</div>{% endif %}
       <div class="acts">
-        {% if r.status == 'waiting' %}{{ act(r, 'print', 'Print', 'main') }}{% endif %}
-        {% if r.status == 'failed' %}{{ act(r, 'retry', 'Retry', 'main') }}{% endif %}
+        {% if r.status == 'waiting' and r.paid %}{{ act(r, 'print', 'Print', 'main') }}{% endif %}
+        {% if r.status == 'failed' and r.paid %}{{ act(r, 'retry', 'Retry', 'main') }}{% endif %}
         {% if r.status == 'ready' %}{{ act(r, 'deliver', 'Kuduthaachu', 'main') }}{% endif %}
         {% if r.stored and r.status in ('waiting','queued','printing','failed') %}<a class="btn" href="{{ base }}/admin/file/{{ r.id }}" target="_blank">File paarkka</a>{% endif %}
-        {% if r.status != 'cancelled' and not r.paid %}{{ act(r, 'paid_cash', 'Cash') }}{{ act(r, 'paid_upi', 'UPI') }}{% endif %}
+        {% if r.status != 'cancelled' and not r.paid %}{{ act(r, 'paid_cash', 'Cash vandhadhu - Print' if r.status == 'waiting' else 'Cash', 'main' if r.status == 'waiting' else '') }}{{ act(r, 'paid_upi', 'UPI vandhadhu - Print' if r.status == 'waiting' else 'UPI', 'main' if r.status == 'waiting' else '', 'UPI app-la panam vandhadha paatheengala?') }}{% endif %}
         {% if r.paid %}{{ act(r, 'unpaid', 'Paid undo', '', 'Paid-a undo pannanuma?') }}{% endif %}
         {% if r.status in ('waiting','queued','printing','failed') %}{{ act(r, 'markdone', 'Print mudinjidhu', '', r.token ~ ': print mudinjidhu nu mark pannanuma? File delete aagidum.') }}{% endif %}
         {% if r.status == 'delivered' and not walkin %}{{ act(r, 'undeliver', 'Thirumba Ready') }}{% endif %}
@@ -173,17 +187,17 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
   </form>
 
   <div class="board">
-    {% set cols = [('Waiting', 'var(--amber)', rows|selectattr('status','in',['waiting','failed'])|list),
-                   ('Printing', 'var(--blue)', rows|selectattr('status','in',['queued','printing'])|list|reverse|list),
-                   ('Ready / Baaki', 'var(--lime)', []),
-                   ('Mudinjadhu', 'var(--line)', [])] %}
+    {% set cols = [('Waiting', 'c-amber', rows|selectattr('status','in',['waiting','failed'])|list),
+                   ('Printing', 'c-blue', rows|selectattr('status','in',['queued','printing'])|list|reverse|list),
+                   ('Ready / Baaki', 'c-lime', []),
+                   ('Mudinjadhu', 'c-line', [])] %}
     {% for title, colour, list in cols %}
       {% if title == 'Ready / Baaki' %}
         {% set list = (rows|selectattr('status','equalto','ready')|list) + (rows|selectattr('status','equalto','delivered')|rejectattr('paid')|list) %}
       {% elif title == 'Mudinjadhu' %}
         {% set list = (rows|selectattr('status','equalto','delivered')|selectattr('paid')|list) + (rows|selectattr('status','equalto','cancelled')|list) %}
       {% endif %}
-      <section class="col" style="--c:{{ colour }}">
+      <section class="col {{ colour }}">
         <h2><span>{{ title }} ({{ list|length }})</span>
           {% if title == 'Ready / Baaki' and list|selectattr('status','equalto','ready')|list %}
             <form method="post" action="{{ base }}/admin/deliver-all" data-ask="Ready orders ellaam kuduthaacha?"><button class="btn">Ellaam kuduthaachu</button></form>
@@ -228,7 +242,6 @@ form.grid label.check{flex-direction:row;align-items:center;color:var(--txt);fon
       <label>Latitude<input name="lat" id="lat" value="{{ cfg.lat if cfg.lat is not none else '' }}"></label>
       <label>Longitude<input name="lng" id="lng" value="{{ cfg.lng if cfg.lng is not none else '' }}"></label>
       <button class="btn" type="button" id="locate">Ippo irukkura location podu</button>
-      <label class="check"><input type="checkbox" name="auto_queue" value="1" {{ 'checked' if cfg.auto_queue }}>Auto print (kadaila irundhu varra orders)</label>
       <button class="btn main">Settings save</button>
     </form>
     {% if cfg.express_fee %}<p class="empty">Express fee &#8377;{{ '%g' % cfg.express_fee }} (super admin mattum maatha mudiyum)</p>{% endif %}
@@ -289,6 +302,10 @@ function say(text){
 }
 
 function after(){
+  document.querySelectorAll(".ring").forEach(el => {
+    const {a, b, end} = el.dataset;
+    el.style.background = `conic-gradient(var(--lime) 0 ${a}%, var(--blue) 0 ${b}%, var(--amber) 0 ${end}%, var(--line) 0)`;
+  });
   document.querySelectorAll("time[data-utc]").forEach(t => {
     const d = new Date(t.dataset.utc.replace(" ", "T") + "Z");
     t.textContent = d.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"});

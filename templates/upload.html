@@ -203,6 +203,66 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 #order>*:nth-child(2){animation-delay:.04s}#order>*:nth-child(3){animation-delay:.08s}#order>*:nth-child(4){animation-delay:.12s}#order>*:nth-child(5){animation-delay:.16s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== clean cards: ellaa section-um ore style (CSS mattum) ===== */
+.card.plain,.card.spot{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 8px 24px #0004;margin:0}
+.step-h{margin:24px 0 10px;font-size:17px}
+.step-h::after{display:none}
+.step-h b{width:28px;height:28px;border-radius:50%;transform:none;box-shadow:none;font-size:14px}
+.card.plain>.seg:last-child,.card.plain>.field:last-child{margin-bottom:0}
+.seg button.on{box-shadow:none}
+
+/* mode cards */
+.seg[data-key="mode"] button{border-radius:16px;padding:10px 4px}
+.seg[data-key="mode"] i{width:40px;height:40px;border-radius:12px;font-size:21px}
+.seg[data-key="mode"] button.on{box-shadow:none}
+.seg[data-key="mode"] button.on i{transform:none}
+
+/* upload box */
+.drop{background:#0f1332;color:var(--txt);border:2px dashed #5b63c9;border-radius:14px;box-shadow:none;margin:0;padding:20px 12px;font-size:17px}
+.drop::before{font-size:30px;animation:none}
+.drop small{color:var(--dim)}
+.drop:hover{border-color:var(--lime);transform:none}
+.drop.over{background:#c8ff3d14}
+.file{border-radius:14px;background:#0f1332}
+.slot{border-radius:14px;background:#0f1332}
+
+/* preview card */
+.card.spot{margin-top:12px}
+.card.spot::before{display:none}
+.card.spot h2{margin-bottom:0}
+.stage{height:220px}
+.stage::after{display:none}
+.stack{width:134px;height:190px}
+.stack.land{width:190px;height:134px}
+
+/* colour choice */
+.seg[data-key="color"] button,.seg[data-key="color"] button[data-v="bw"],.seg[data-key="color"] button[data-v="color"]{display:flex;align-items:center;justify-content:center;gap:10px;background:#0f1332;border:2px solid var(--line);border-radius:14px;color:var(--txt);padding:13px 6px;font-size:15px;opacity:1;box-shadow:none}
+.seg[data-key="color"] button::before{content:"";width:22px;height:22px;border-radius:50%;flex:none}
+.seg[data-key="color"] button[data-v="bw"]::before{background:linear-gradient(135deg,#fff 50%,#555 50%)}
+.seg[data-key="color"] button[data-v="color"]::before{background:conic-gradient(#ff5d6c,#ffd166,#9be15d,#5db2ff,#c77dff,#ff5d6c)}
+.seg[data-key="color"] button.on{border-color:var(--lime);background:#c8ff3d1c}
+
+.seg[data-key="sides"],.seg[data-key="orient"],.seg[data-key="sides"] button,.seg[data-key="orient"] button{border-radius:12px}
+.seg[data-key="nup"] button,.seg[data-key="pcount"] button{background:#0f1332;border-radius:12px;font-size:17px}
+.seg[data-key="nup"] button.on,.seg[data-key="pcount"] button.on{background:#c8ff3d1c}
+
+/* copies, extras, express, coupon */
+.step{background:#0f1332;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:none}
+.step button{width:40px;height:40px;border-radius:10px;background:var(--lime);color:var(--ink)}
+.chips:empty{display:none}
+.chip{border-radius:12px}
+.express,.express.on{border:2px solid var(--amber);border-radius:14px;padding:10px 12px;background:#ffb53d14}
+.express.on{background:var(--amber)}
+.express i{width:40px;height:40px;font-size:22px}
+.express em{border-width:1px}
+.ticketin{background:#0f1332;color:var(--txt);border:1px dashed var(--amber);border-radius:14px}
+.ticketin::placeholder{color:#9aa1cf99}
+
+/* shop / veedu */
+.seg[data-key="place"] button{border-radius:14px;padding:14px 6px;background:#0f1332}
+.seg[data-key="place"] button::before{font-size:24px}
+.seg[data-key="place"] button.on{background:var(--grad)}
 </style>
 </head>
 <body data-base="{{ base }}" data-upi="{{ shop.upi_id or '' }}" data-name="{{ shop.name }}">
@@ -707,7 +767,8 @@ async function check(){
     const d = await r.json();
     const [title, info] = TEXT[d.status] || [d.status, ""];
     $("state").textContent = title; $("state").className = "state " + d.status;
-    $("info").textContent = d.status === "queued" ? `Munnadi ${d.ahead} order, sumaar ${d.eta_min} min` : info;
+    $("info").textContent = d.status === "queued" ? `Munnadi ${d.ahead} order, sumaar ${d.eta_min} min`
+      : d.status === "waiting" && !d.paid ? "Pay pannunga. Shop confirm pannadhum print aagum" : info;
     const q = $("queue"); q.textContent = "";
     if (d.status === "queued"){
       for (let i = 0; i < Math.min(d.ahead, 12); i++) q.append(el("span", "dot"));
