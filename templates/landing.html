@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e26">
-<title>printq - Xerox shop-ku online print orders</title>
-<meta name="description" content="printq: QR scan pannunga, file anuppunga, token vaanguinga. Xerox kadaikku online print orders.">
+<title>printq - Online print orders for Xerox shops</title>
+<meta name="description" content="printq: Scan the QR, send your file, get a token. Online print orders for Xerox shops.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c8ff3d'/%3E%3Ccircle cx='21' cy='21' r='9' fill='none' stroke='%2312143a' stroke-width='5'/%3E%3Cpath d='M30 12v25h8' fill='none' stroke='%2312143a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b0e26;--panel:#151a3d;--panel2:#1b2150;--line:#2c3366;--txt:#eef0ff;--dim:#9aa1cf;--lime:#c8ff3d;--ink:#12143a;--red:#ff5d6c;
@@ -21,7 +21,7 @@ a,button,summary,input,select{touch-action:manipulation}
 section[id],div[id],details[id]{scroll-margin-top:calc(var(--hdr) + 8px)}
 #top{scroll-margin-top:0}
 
-/* header + logo: phone-la nav rendaavadhu line-la swipe aagum */
+/* header + logo: on phones the nav swipes on a second line */
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px;
   margin:0 -16px;padding:env(safe-area-inset-top) 16px 0;background:var(--bg);border-bottom:1px solid #ffffff12}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-height:60px}
@@ -182,8 +182,8 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     <nav aria-label="Main">
       <a class="pill" href="/login">Shop login</a>
       <div class="links">
-        <a href="#how">Eppadi</a>
-        <a href="#join">Serkkunga</a>
+        <a href="#how">How it works</a>
+        <a href="#join">Join</a>
         <a href="#advertise">Advertise</a>
         <a href="#help">Help</a>
         <a href="#about">About</a>
@@ -194,56 +194,56 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
 
   <div class="hero">
     <div>
-      <h1>Unga xerox kadaiku <span>online orders</span></h1>
-      <p>Customer QR scan panni file anuppuvaar. Token varum, print aagum. WhatsApp-la file thedura velai illa.</p>
+      <h1>Get <span>online orders</span> for your Xerox shop</h1>
+      <p>Customers scan a QR code and send their file. They get a token, you print. No more searching for files on WhatsApp.</p>
       <div class="btns" id="cta">
-        <a class="btn" href="#join">Shop-a serkkunga</a>
-        <a class="btn ghost" href="/shops">Print panna shop thedunga</a>
+        <a class="btn" href="#join">Add your shop</a>
+        <a class="btn ghost" href="/shops">Find a print shop</a>
       </div>
       <div class="stats">
         <div><b>{{ ltotal }}</b><small>Shops</small></div>
-        <div><b>{{ lopen }}</b><small>Ippo open</small></div>
+        <div><b>{{ lopen }}</b><small>Open now</small></div>
       </div>
     </div>
     <div class="printer" aria-hidden="true">
       <div class="slot"></div>
-      <div class="out"><div class="ticket"><small>UNGA TOKEN</small><strong>A3F2C1</strong><em>Ready!</em></div></div>
+      <div class="out"><div class="ticket"><small>YOUR TOKEN</small><strong>A3F2C1</strong><em>Ready!</em></div></div>
     </div>
   </div>
 
   <div data-ad="landing" data-max="1"></div>
 
   <section id="how">
-    <h2>Eppadi velai seiyum</h2>
+    <h2>How it works</h2>
     <div class="grid steps">
-      <div class="card"><span class="num">1</span><h3>QR scan</h3><p>Kadaila irukkura QR-a customer phone-la scan pannuvaar. App install venaam.</p></div>
-      <div class="card"><span class="num">2</span><h3>File upload</h3><p>PDF, photo anuppi, colour / copies select pannuvaar. Vilai udane theriyum.</p></div>
-      <div class="card"><span class="num">3</span><h3>Token, print</h3><p>Token varum. Ready aanadhum counter-la kaatti vaangikkuvaar.</p></div>
+      <div class="card"><span class="num">1</span><h3>Scan the QR</h3><p>The customer scans the QR code at the shop with their phone. No app to install.</p></div>
+      <div class="card"><span class="num">2</span><h3>Upload the file</h3><p>They send a PDF or photo and choose colour and copies. The price shows instantly.</p></div>
+      <div class="card"><span class="num">3</span><h3>Token and print</h3><p>They get a token. Once the print is ready, they show it at the counter and collect.</p></div>
     </div>
   </section>
 
   <section>
-    <h2>Kadaikku enna kidaikkum</h2>
+    <h2>What your shop gets</h2>
     <div class="grid">
-      <div class="card"><h3>Auto print</h3><p>Kadaila irundhu varra orders thaana print aagum (venumna on pannalaam).</p></div>
-      <div class="card"><h3>ID card, passport photo</h3><p>Front-back ore page, passport sheet ellaam ready-a varum.</p></div>
-      <div class="card"><h3>Unga rate</h3><p>B&amp;W, colour, bulk, binding vilai neengale set pannalaam.</p></div>
-      <div class="card"><h3>Printer alert</h3><p>Paper illa, jam aana udane theriyum.</p></div>
+      <div class="card"><h3>Auto print</h3><p>Orders coming to your shop print automatically (turn it on if you want).</p></div>
+      <div class="card"><h3>ID cards, passport photos</h3><p>Front and back on one page, passport photo sheets, all ready to print.</p></div>
+      <div class="card"><h3>Your rates</h3><p>Set your own prices for B&amp;W, colour, bulk and binding.</p></div>
+      <div class="card"><h3>Printer alerts</h3><p>Know right away when the paper runs out or the printer jams.</p></div>
     </div>
   </section>
 
   <section id="join">
-    <h2>Unga shop-a serkkunga</h2>
+    <h2>Add your shop</h2>
     {% if sent %}
-      <div class="ok" role="status">Request vandhuduchu! Naanga seekiram call pannuvom.</div>
+      <div class="ok" role="status">We got your request! We'll call you soon.</div>
     {% else %}
       <form method="post" action="/join#join">
         {% if errors.form %}<p class="msg wide" role="alert">{{ errors.form }}</p>{% endif %}
         {% for k, label, max, extra in [
-            ("shop_name", "Shop peru *", 60, "required"),
-            ("owner", "Unga peru *", 50, "required"),
+            ("shop_name", "Shop name *", 60, "required"),
+            ("owner", "Your name *", 50, "required"),
             ("phone", "Mobile number *", 20, "required"),
-            ("area", "Area / ooru *", 80, "required"),
+            ("area", "Area / town *", 80, "required"),
             ("address", "Address", 150, "")] %}
           <label class="{{ 'bad' if errors.get(k) }}{{ ' wide' if k == 'address' }}">{{ label }}
             <input name="{{ k }}" maxlength="{{ max }}" value="{{ form.get(k, '') }}" {{ extra }} autocomplete="{{ {'shop_name':'organization','owner':'name','phone':'tel','area':'address-level2','address':'street-address'}[k] }}" {% if k == 'phone' %}type="tel" inputmode="tel"{% endif %}>
@@ -251,12 +251,12 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
           </label>
         {% endfor %}
         <label>Printer
-          <select name="printer"><option value="">Select pannunga</option>
+          <select name="printer"><option value="">Select</option>
             {% for p in printers %}<option {{ 'selected' if form.get('printer') == p }}>{{ p }}</option>{% endfor %}
           </select>
         </label>
-        <label>Dhinamum evlo orders
-          <select name="daily"><option value="">Select pannunga</option>
+        <label>Orders per day
+          <select name="daily"><option value="">Select</option>
             {% for d in daily %}<option {{ 'selected' if form.get('daily') == d }}>{{ d }}</option>{% endfor %}
           </select>
         </label>
@@ -264,35 +264,35 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
           <textarea name="message" rows="3" maxlength="300">{{ form.get('message', '') }}</textarea>
         </label>
         <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn wide" type="submit">Request anuppu</button>
+        <button class="btn wide" type="submit">Send request</button>
       </form>
     {% endif %}
   </section>
 
   <section id="advertise" class="sec-line">
-    <h2><small>Advertise with us</small>Unga business-a inga vilambaram pannunga</h2>
-    <p class="lead">Print panna varra customers-ku unga ad / offer kaattalaam.</p>
+    <h2><small>Advertise with us</small>Advertise your business here</h2>
+    <p class="lead">Show your ads and offers to customers who come here to print.</p>
     {% set wa = contact_wa|default('918667694224') %}
     <form id="adform" method="post" action="/advertise">
       <fieldset class="pick wide">
-        <legend>Enna venum?</legend>
+        <legend>What do you need?</legend>
         <label><input type="radio" name="want" value="Ad" checked><span>Ad</span></label>
         <label><input type="radio" name="want" value="Coupon / offer"><span>Coupon</span></label>
-        <label><input type="radio" name="want" value="Rendum"><span>Rendum</span></label>
+        <label><input type="radio" name="want" value="Rendum"><span>Both</span></label>
       </fieldset>
-      <label>Business peru *
+      <label>Business name *
         <input name="business" maxlength="60" autocomplete="organization" required>
       </label>
       <label>Mobile number *
         <input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required>
       </label>
       <label class="wide">Message
-        <textarea name="message" rows="2" maxlength="300" placeholder="Enna offer / ad? (optional)"></textarea>
+        <textarea name="message" rows="2" maxlength="300" placeholder="What's your offer or ad? (optional)"></textarea>
       </label>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn wide" type="submit">Anuppunga</button>
+      <button class="btn wide" type="submit">Send</button>
       <p class="note wide" id="admsg" role="status"></p>
-      <p class="alt wide"><a href="https://wa.me/{{ wa }}?text=Enakku%20ad%20%2F%20coupon%20podanum" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+{{ wa }}">Call {{ wa[-10:] }}</a></p>
+      <p class="alt wide"><a href="https://wa.me/{{ wa }}?text=I%20would%20like%20to%20post%20an%20ad%20%2F%20coupon" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+{{ wa }}">Call {{ wa[-10:] }}</a></p>
     </form>
   </section>
 
@@ -300,8 +300,8 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
 
   <!-- ============ HELP ============ -->
   <section id="help" class="sec-line">
-    <h2><small>Help</small>Udhavi &amp; kelvigal</h2>
-    <p class="lead">Adikkadi ketkura kelvigalukku pathil. Inum doubt irundha kezhe contact pannunga.</p>
+    <h2><small>Help</small>Help &amp; FAQs</h2>
+    <p class="lead">Answers to common questions. If you still have doubts, contact us below.</p>
 
     <div class="tabs" aria-label="Help topics">
       <a href="#help-customer">Customer</a>
@@ -312,48 +312,48 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     <h3 class="sub">Customer</h3>
     <div class="faq" id="help-customer">
       <details>
-        <summary>Print panna account venuma?</summary>
-        <p>Venaam. Kadaila irukkura QR-a scan pannunga, file upload pannunga, colour / copies select pannunga. Token varum, avlo dhaan.</p>
+        <summary>Do I need an account to print?</summary>
+        <p>No. Scan the QR code at the shop, upload your file and choose colour and copies. You'll get a token, and that's it.</p>
       </details>
       <details>
-        <summary>Entha file types anuppalaam?</summary>
-        <p>PDF, photo (JPG / PNG) anuppalaam. Word file-a irundha PDF-a maathi anuppunga, appo layout maaraama print aagum.</p>
+        <summary>What file types can I send?</summary>
+        <p>You can send PDFs and photos (JPG / PNG). If you have a Word file, convert it to PDF first so the layout doesn't change when printed.</p>
       </details>
       <details>
-        <summary>Vilai eppadi theriyum?</summary>
-        <p>Pages, colour, copies select pannadhum antha shop-oda rate-padi vilai udane kaatum. Final amount-a counter-la shop-la kudukkanum.</p>
+        <summary>How do I know the price?</summary>
+        <p>Once you select pages, colour and copies, the price is shown instantly based on that shop's rates. You pay the final amount at the shop counter.</p>
       </details>
       <details>
-        <summary>Token vandhuduchu, adhuku apram enna?</summary>
-        <p>Shop-la ready aanadhum status maarum. Counter-la token number kaatti, print-a vaangikkonga, pay pannunga.</p>
+        <summary>I got my token. What next?</summary>
+        <p>The status will change when the shop has your print ready. Show your token number at the counter, collect your print and pay.</p>
       </details>
       <details>
-        <summary>Thappa file anuppiten, enna pannalaam?</summary>
-        <p>Print aagarathukku munnadi shop-a udane contact pannunga. Print aagiduchu na maathrathu kashtam.</p>
+        <summary>I sent the wrong file. What can I do?</summary>
+        <p>Contact the shop immediately, before it's printed. Once it's printed, it's difficult to change.</p>
       </details>
     </div>
 
     <h3 class="sub">Shop owner</h3>
     <div class="faq" id="help-shop">
       <details>
-        <summary>Shop-a eppadi serkkarathu?</summary>
-        <p>Mela irukkura "Unga shop-a serkkunga" form-a fill pannunga. Naanga call panni details confirm panni, QR kudupom.</p>
+        <summary>How do I add my shop?</summary>
+        <p>Fill in the "Add your shop" form above. We'll call you, confirm your details and give you a QR code.</p>
       </details>
       <details>
-        <summary>Auto print-a on / off pannalaama?</summary>
-        <p>Aamaam. Shop login-la settings-la auto print-a venumna on pannikkalaam, illana neengale approve panni print pannalaam.</p>
+        <summary>Can I turn auto print on or off?</summary>
+        <p>Yes. You can turn on auto print in the settings after logging in, or keep it off and approve and print orders yourself.</p>
       </details>
       <details>
-        <summary>Rate-a naan set pannalaama?</summary>
-        <p>Aamaam. B&amp;W, colour, bulk, binding ellaathukkum unga rate neengale set pannalaam.</p>
+        <summary>Can I set my own rates?</summary>
+        <p>Yes. You can set your own rates for B&amp;W, colour, bulk and binding.</p>
       </details>
       <details>
-        <summary>Printer-la paper illa / jam aana?</summary>
-        <p>Printer alert varum, so customer-ku wrong estimate kudukkama irukkalaam. Sari aanadhum order-a continue pannalaam.</p>
+        <summary>What if the printer is out of paper or jammed?</summary>
+        <p>You'll get a printer alert, so you can avoid giving customers a wrong estimate. Once it's fixed, you can continue the order.</p>
       </details>
       <details>
-        <summary>Login panna mudiyala, password marandhuten</summary>
-        <p>Contact section-la irukkura number / email-la ungal shop peru, mobile number sollunga. Naanga help pannuvom.</p>
+        <summary>I can't log in / I forgot my password</summary>
+        <p>Send your shop name and mobile number to the number or email in the Contact section. We'll help you.</p>
       </details>
     </div>
 
@@ -368,16 +368,16 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
 
   <!-- ============ ABOUT ============ -->
   <section id="about" class="sec-line">
-    <h2><small>About</small>printq patri</h2>
+    <h2><small>About</small>About printq</h2>
     <div class="about">
-      <p><b>printq</b> oru simple idea-la start aachu: xerox kadaila "WhatsApp-la anuppuren, ennoda number-ku anuppu" nu file thedura velai, kootam, wait panra neram ellaam kuraikkanum.</p>
-      <p>Customer QR scan panni file anuppuvaar, shop-ku order thaana varum, token kudukkum. <b>Kadaikaranukku</b> neram migum, <b>customer-ku</b> wait panra nerame illa.</p>
-      <p>Chinna kadai, college pakkam irukkura xerox shop, ID card / passport photo kadai ellaarukkum idhu velai seiyum maathiri design pannirukkom.</p>
+      <p><b>printq</b> started with a simple idea: cut down on the file hunting, the crowds and the waiting that come with "I'll WhatsApp it to you, send it to my number" at Xerox shops.</p>
+      <p>The customer scans a QR code and sends the file, the order reaches the shop automatically and a token is issued. <b>Shop owners</b> save time and <b>customers</b> skip the wait.</p>
+      <p>We've designed it to work for everyone: small shops, Xerox shops near colleges, and ID card / passport photo shops.</p>
     </div>
     <div class="grid" style="margin-top:18px;max-width:720px">
-      <div class="card"><h3>Easy</h3><p>App install illa, login illa. QR scan, upload, mudinjuchu.</p></div>
-      <div class="card"><h3>Fast</h3><p>Order udane shop-ku varum. Auto print option irukku.</p></div>
-      <div class="card"><h3>Local</h3><p>Ungal area-la irukkura shops-oda direct-a connect aagalam.</p></div>
+      <div class="card"><h3>Easy</h3><p>No app, no login. Scan, upload, done.</p></div>
+      <div class="card"><h3>Fast</h3><p>Orders reach the shop instantly. Auto print is available.</p></div>
+      <div class="card"><h3>Local</h3><p>Connect directly with shops in your area.</p></div>
     </div>
   </section>
 
@@ -388,55 +388,55 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
 
     <div class="faq">
       <details>
-        <summary>1. Service patri</summary>
-        <p>printq oru online platform. Customer-um xerox shop-um order anuppa, edukka use pannikkalaam. printq print panra service-a kudukkaradhu illa. Print panradhu antha shop dhaan.</p>
+        <summary>1. About the service</summary>
+        <p>printq is an online platform that customers and Xerox shops can use to send and receive orders. printq does not provide the printing service. Printing is done by the respective shop.</p>
       </details>
       <details>
-        <summary>2. Customer-oda poruppu</summary>
+        <summary>2. Customer responsibilities</summary>
         <ul>
-          <li>Neengal upload panra file-ku neengale poruppu.</li>
-          <li>Illegal, mosadi, copyright-a meerura, anumadhi illaadha content-a anuppakoodathu.</li>
-          <li>Pages, colour, copies sariya select pannunga. Print aagiduchu na maathrathu kashtam.</li>
-          <li>ID card, certificate madhiri documents-a unga sonthama use panna maathram print pannunga.</li>
+          <li>You are responsible for the files you upload.</li>
+          <li>Do not send content that is illegal, fraudulent, infringes copyright or is unauthorised.</li>
+          <li>Select pages, colour and copies correctly. Once printed, it is difficult to change.</li>
+          <li>Print documents such as ID cards and certificates only for your own use.</li>
         </ul>
       </details>
       <details>
-        <summary>3. Shop-oda poruppu</summary>
+        <summary>3. Shop responsibilities</summary>
         <ul>
-          <li>Shop-oda details (peru, mobile, address) unmaiyaanadha irukkanum.</li>
-          <li>Neengal set panra rate-padi customer-ku bill panrathu unga poruppu.</li>
-          <li>Customer files-a print panna maathram use pannunga. Kopi vechikkoradhu, share panradhu, thappa use panradhu kudaadhu.</li>
-          <li>Rules-a meerina shop-a nikkuvadhukku printq-ku urimai undu.</li>
+          <li>Shop details (name, mobile number, address) must be genuine.</li>
+          <li>You are responsible for billing customers according to the rates you set.</li>
+          <li>Use customer files only for printing. Do not keep copies, share or misuse them.</li>
+          <li>printq has the right to suspend any shop that breaks these rules.</li>
         </ul>
       </details>
       <details>
-        <summary>4. Vilai &amp; payment</summary>
-        <p>Vilai ovvoru shop-um set pannadhu. Payment customer-um shop-um naduvula nadakkum. Illa vera method shop sonna adhu apdi. Idhula printq-ku payment poruppu illa, adhukku printq commission edukkaradhu enraal adhu thani-ya therivikkapadum.</p>
+        <summary>4. Pricing &amp; payment</summary>
+        <p>Prices are set by each shop. Payment takes place between the customer and the shop, or by any other method the shop specifies. printq is not responsible for these payments. If printq charges a commission, it will be disclosed separately.</p>
       </details>
       <details>
-        <summary>5. Print quality &amp; delay</summary>
-        <p>Printer, paper, internet maathiri vishayangalaala print-la delay illa slight difference varalaam. Idhukku printq poruppu allaa. Prechanai irundha shop-a direct-a contact pannunga.</p>
+        <summary>5. Print quality &amp; delays</summary>
+        <p>Delays or slight differences in prints may occur due to factors such as the printer, paper or internet connection. printq is not responsible for these. If you have a problem, contact the shop directly.</p>
       </details>
       <details>
         <summary>6. Privacy &amp; files</summary>
         <ul>
-          <li>Neengal anuppura file print panradhukku maathram use aagum, vera edhukkum illa.</li>
-          <li>Order mudinja piragu files konja naal kalichu thaana azhikkapadum.</li>
-          <li>Mobile number, peru ellaam order-a nadathavum shop-ku therivikkavum maathram use aagum. Vera yaarukkum vikkamattom.</li>
-          <li>Romba sensitive documents-a (bank, Aadhaar) anuppum munnadi yosichi anuppunga.</li>
+          <li>The files you send are used only for printing and for nothing else.</li>
+          <li>Files are deleted automatically a few days after the order is completed.</li>
+          <li>Your mobile number and name are used only to process the order and to inform the shop. We will not sell them to anyone.</li>
+          <li>Please think carefully before sending highly sensitive documents (bank, Aadhaar).</li>
         </ul>
       </details>
       <details>
         <summary>7. Ads</summary>
-        <p>Intha site-la vilambarangal kaatalam. Antha vilambarangal-oda content-ku antha advertiser dhaan poruppu.</p>
+        <p>This site may display advertisements. The respective advertiser is responsible for the content of those advertisements.</p>
       </details>
       <details>
-        <summary>8. Maatrangal</summary>
-        <p>Intha terms-a thevai-ku thagundha maathiri maathikkalaam. Maatram vandhaal indha page-la update aagum. Thodarndhu use panna, pudhu terms-a othukkarathaa artham.</p>
+        <summary>8. Changes</summary>
+        <p>We may change these terms as needed. Any changes will be updated on this page. By continuing to use the service, you accept the new terms.</p>
       </details>
       <details>
         <summary>9. Contact</summary>
-        <p>Terms patri kelvigal irundha <a href="#contact" style="color:var(--lime)">Contact</a> section-la irukkura email-ku anuppunga.</p>
+        <p>If you have questions about these terms, email us at the address in the <a href="#contact" style="color:var(--lime)">Contact</a> section.</p>
       </details>
     </div>
   </section>
@@ -448,7 +448,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
         <span>print<i>q</i></span>
       </a>
       <nav aria-label="Footer">
-        <a href="#how">Eppadi velai seiyum</a>
+        <a href="#how">How it works</a>
         <a href="/shops">Shops</a>
         <a href="#advertise">Advertise with us</a>
         <a href="#help">Help</a>
@@ -458,17 +458,17 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
         <a href="/login">Shop login</a>
       </nav>
     </div>
-    <p class="copy">&copy; 2026 printq. Ellaa urimaiyum paadhukaakkapattadhu.</p>
+    <p class="copy">&copy; 2026 printq. All rights reserved.</p>
   </footer>
 </div>
 
 <div class="bar" id="bar">
-  <a class="btn" href="#join">Shop serkkunga</a>
-  <a class="btn ghost" href="/shops">Shop thedunga</a>
-  <a class="btn ghost up" href="#top" aria-label="Mele pogu">&uarr;</a>
+  <a class="btn" href="#join">Add your shop</a>
+  <a class="btn ghost" href="/shops">Find a shop</a>
+  <a class="btn ghost up" href="#top" aria-label="Back to top">&uarr;</a>
 </div>
 <script>
-// hero button / form screen-la theriyumbodhu bottom bar maraiyum
+// hide the bottom bar while the hero buttons or a form are on screen
 if ("IntersectionObserver" in window){
   const seen = new Set(), bar = document.getElementById("bar");
   const io = new IntersectionObserver(list => {
@@ -479,7 +479,7 @@ if ("IntersectionObserver" in window){
 }
 </script>
 <script>
-// page maaraama /advertise-ku anuppum (JS illana normal-a post aagum)
+// submits to /advertise without leaving the page (posts normally without JS)
 document.getElementById("adform").onsubmit = async function(e){
   e.preventDefault();
   const msg = document.getElementById("admsg"), btn = this.querySelector("button");
@@ -487,12 +487,12 @@ document.getElementById("adform").onsubmit = async function(e){
   btn.disabled = true; say("", false);
   try {
     const r = await fetch("/advertise", {method:"POST", body:new FormData(this)});
-    if (r.ok && r.url.includes("sent=1")){ this.reset(); say("Vandhuduchu! Seekiram call panrom.", false); }
+    if (r.ok && r.url.includes("sent=1")){ this.reset(); say("Got it! We'll call you soon.", false); }
     else {
       const x = new DOMParser().parseFromString(await r.text(), "text/html").querySelector(".e");
-      say(x ? x.textContent : "Thirumba try pannunga", true);
+      say(x ? x.textContent : "Please try again", true);
     }
-  } catch(err){ say("Net check pannunga", true); }
+  } catch(err){ say("Check your internet connection", true); }
   btn.disabled = false;
 };
 </script>

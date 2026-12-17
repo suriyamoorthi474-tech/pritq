@@ -114,7 +114,7 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 .lines{width:100%;height:100%;background:repeating-linear-gradient(#c9cde0 0 3px,transparent 3px 11px)}
 .bw .cell{filter:grayscale(1)}
 .bw .cell .lines{background:repeating-linear-gradient(#aaa 0 3px,transparent 3px 11px)}
-.sheet.dup::after{content:"2 SIDE";position:absolute;right:0;bottom:0;background:var(--ink);color:var(--lime);font-size:10px;font-weight:800;padding:5px 8px;border-radius:10px 0 5px 0}
+.sheet.dup::after{content:"2 SIDES";position:absolute;right:0;bottom:0;background:var(--ink);color:var(--lime);font-size:10px;font-weight:800;padding:5px 8px;border-radius:10px 0 5px 0}
 .count{text-align:center;color:var(--dim);font-size:14px}
 .count b{color:var(--lime);font-size:22px}
 
@@ -204,7 +204,7 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== clean cards: ellaa section-um ore style (CSS mattum) ===== */
+/* ===== clean cards: same style for all sections (CSS only) ===== */
 .card.plain,.card.spot{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 8px 24px #0004;margin:0}
 .step-h{margin:24px 0 10px;font-size:17px}
 .step-h::after{display:none}
@@ -259,7 +259,7 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
 .ticketin{background:#0f1332;color:var(--txt);border:1px dashed var(--amber);border-radius:14px}
 .ticketin::placeholder{color:#9aa1cf99}
 
-/* shop / veedu */
+/* shop / home */
 .seg[data-key="place"] button{border-radius:14px;padding:14px 6px;background:#0f1332}
 .seg[data-key="place"] button::before{font-size:24px}
 .seg[data-key="place"] button.on{background:var(--grad)}
@@ -278,10 +278,10 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
       <button data-v="normal"><i>&#128196;</i>Document</button><button data-v="id"><i>&#129706;</i>ID card</button><button data-v="passport"><i>&#128247;</i>Passport</button>
     </div>
 
-    <h3 class="step-h"><b>1</b>File podunga</h3>
+    <h3 class="step-h"><b>1</b>Add your files</h3>
     <section class="card plain">
       <div id="docPick">
-        <label class="drop" id="drop">+ Files serkkavum<small>Pala files ore thadava podalam. PDF, JPG, PNG (max 20 files, motham 25 MB)</small>
+        <label class="drop" id="drop">+ Add files<small>You can add multiple files at once. PDF, JPG, PNG (max 20 files, 25 MB total)</small>
           <input type="file" id="files" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
         <div id="list"></div>
       </div>
@@ -291,50 +291,50 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
     <section class="card spot">
       <h2>Live preview</h2>
       <div class="stage"><div class="stack" id="stack"></div></div>
-      <p class="count" id="sheets">File serthaa inga theriyum</p>
+      <p class="count" id="sheets">Add a file to see it here</p>
     </section>
 
-    <h3 class="step-h"><b>2</b>Eppadi print pannanum</h3>
+    <h3 class="step-h"><b>2</b>How should we print it?</h3>
     <section class="card plain">
-      <button class="chip" id="last" hidden style="margin-bottom:10px">&#8635; Pona thadava maadhiriye</button>
+      <button class="chip" id="last" hidden style="margin-bottom:10px">&#8635; Same as last time</button>
       <div class="seg" data-key="color"><button data-v="bw">B&amp;W</button><button data-v="color">Colour</button></div>
       <div id="docOpts">
         <div class="seg" data-key="sides"><button data-v="single">Single side</button><button data-v="double">Double side</button></div>
-        <span class="lbl">Oru sheet-la evlo pages</span>
+        <span class="lbl">Pages per sheet</span>
         <div class="seg" data-key="nup"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div>
         <span class="lbl">Orientation</span>
         <div class="seg" data-key="orient"><button data-v="auto">Auto</button><button data-v="portrait">Portrait</button><button data-v="landscape">Landscape</button></div>
-        <input class="field" id="range" placeholder="Page range (ex: 1-3,5) - kaali = ellaam" inputmode="text">
+        <input class="field" id="range" placeholder="Page range (e.g. 1-3,5) - empty = all" inputmode="text">
       </div>
       <div id="passOpts" hidden>
-        <span class="lbl">35 x 45 mm photos, oru sheet-la</span>
+        <span class="lbl">35 x 45 mm photos per sheet</span>
         <div class="seg" data-key="pcount"><button data-v="8">8</button><button data-v="16">16</button><button data-v="32">32</button></div>
       </div>
-      <div class="step"><span>Copies</span><div><button id="minus" aria-label="Kammi">&minus;</button><b id="copies">1</b><button id="plus" aria-label="Adhigam">+</button></div></div>
+      <div class="step"><span>Copies</span><div><button id="minus" aria-label="Fewer copies">&minus;</button><b id="copies">1</b><button id="plus" aria-label="More copies">+</button></div></div>
       <div class="chips" id="extras"></div>
       <button type="button" class="express" id="express" aria-pressed="false" hidden>
         <i>&#9889;</i>
-        <span><b>EXPRESS PRINT</b><small>Queue-la ungaludhu munnadi pogum</small></span>
+        <span><b>EXPRESS PRINT</b><small>Your order moves ahead in the queue</small></span>
         <em id="expressFee"></em>
       </button>
-      <input class="field" id="note" maxlength="150" placeholder="Shop-ku note (optional)">
+      <input class="field" id="note" maxlength="150" placeholder="Note to the shop (optional)">
       <input class="field ticketin" id="coupon" maxlength="12" placeholder="Coupon code" autocapitalize="characters">
     </section>
 
-    <h3 class="step-h"><b>3</b>Neenga ippo enga irukkeenga?</h3>
+    <h3 class="step-h"><b>3</b>Where are you right now?</h3>
     <section class="card plain">
-      <div class="seg" data-key="place" style="margin:0"><button data-v="shop">Kadaila</button><button data-v="home">Veliya / veetla</button></div>
+      <div class="seg" data-key="place" style="margin:0"><button data-v="shop">At the shop</button><button data-v="home">Outside / at home</button></div>
     </section>
     <div data-ad="bottom" data-max="1"></div>
     <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Powered by <b>print<i>q</i></b></span></div>
   </main>
 
   <main id="track" hidden>
-    <button class="newbtn" id="again" type="button">+ Pudhu order podunga</button>
+    <button class="newbtn" id="again" type="button">+ Place a new order</button>
     <div class="slotline"></div>
     <div class="out"><div class="ticket" id="ticket">
       <div class="fast" id="fast" hidden>&#9889; EXPRESS</div><br>
-      <small>UNGA TOKEN</small>
+      <small>YOUR TOKEN</small>
       <div class="token" id="tk"></div>
       <div class="state" id="state"></div>
       <p id="info"></p>
@@ -342,21 +342,21 @@ h1{flex:1;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em;
       <p><b id="amount"></b></p>
       <div class="warn" id="warn" hidden></div>
       <div class="rate" id="rate" hidden><p id="rateText"></p><div id="stars"></div></div>
-      <a class="go" id="upi" style="margin:12px auto 0" hidden>UPI-la pay pannunga</a>
+      <a class="go" id="upi" style="margin:12px auto 0" hidden>Pay with UPI</a>
     </div></div>
     <div id="coupons"></div>
     <div data-ad="wait" data-max="1"></div>
-    <button class="link" id="cancel" hidden>Order cancel</button>
+    <button class="link" id="cancel" hidden>Cancel order</button>
     <div data-ad="bottom" data-max="1"></div>
   </main>
 </div>
 
 <div class="bar" id="bar"><div class="roll">
-  <button class="pull" id="pull" aria-expanded="false">&#9650; BILL PAARKKA</button>
+  <button class="pull" id="pull" aria-expanded="false">&#9650; VIEW BILL</button>
   <div class="bill" id="bill" hidden></div>
   <p class="err" id="err" role="alert"></p>
   <div class="split" id="split" hidden></div>
-  <div class="pay"><strong id="total">&#8377;0</strong><button class="go" id="send" disabled>Print-ku anuppu</button></div>
+  <div class="pay"><strong id="total">&#8377;0</strong><button class="go" id="send" disabled>Send to print</button></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -386,17 +386,17 @@ const MAX_FILES = 20, MAX_MB = 25;
 async function addFiles(list){
   let msg = "";
   for (const file of list){
-    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)){ msg = "PDF, JPG, PNG file mattum"; continue; }
-    if (files.some(f => f.name === file.name && f.file.size === file.size)){ msg = file.name + " already serthaachu"; continue; }
-    if (files.length >= MAX_FILES){ msg = `Max ${MAX_FILES} files mattum`; break; }
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)){ msg = "Only PDF, JPG and PNG files are allowed"; continue; }
+    if (files.some(f => f.name === file.name && f.file.size === file.size)){ msg = file.name + " is already added"; continue; }
+    if (files.length >= MAX_FILES){ msg = `Maximum ${MAX_FILES} files`; break; }
     const total = files.reduce((a, f) => a + f.file.size, 0) + file.size;
-    if (total > MAX_MB * 1024 * 1024){ msg = `Ellaa files-um serthu ${MAX_MB} MB-ku mela pogudhu`; break; }
+    if (total > MAX_MB * 1024 * 1024){ msg = `Total file size is over ${MAX_MB} MB`; break; }
     const f = {file, name:file.name, pages:0, color:"", copies:0, cp:"", thumbs:{}, error:"", pdf:null};
     files.push(f);
     prepare(f);
   }
   render();
-  if (msg) $("err").textContent = msg;     // render() err-a clear pannum, adhanaala apram podurom
+  if (msg) $("err").textContent = msg;     // render() clears err, so we set it afterwards
 }
 
 async function prepare(f){
@@ -405,7 +405,7 @@ async function prepare(f){
     else {
       const fd = new FormData(); fd.append("file", f.file);
       const r = await fetch(BASE + "/api/count", {method:"POST", body:fd});
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File read panna mudiyala");
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Couldn't read the file");
       f.pages = +r.headers.get("X-Pages");
       if (window.pdfjsLib){
         try { f.pdf = await pdfjsLib.getDocument({data: await r.arrayBuffer()}).promise; } catch(e){}
@@ -428,7 +428,7 @@ async function thumb(f, n){
   } catch(e){}
 }
 
-// server-oda parse_range maadhiriye ("1-3,5" -> [1,2,3,5]); thappuna null
+// same logic as the server's parse_range ("1-3,5" -> [1,2,3,5]); null if invalid
 function parseList(text, total){
   text = text.replace(/ /g, "");
   const set = new Set();
@@ -448,7 +448,7 @@ function picked(total){
   return parseList(text, total);
 }
 
-// "Colour pages" box: select aana pages-la evlo-vadhu (1,2,3...) maaruthu. Kaali = onnum illa, thappu = null
+// "Colour pages" box: positions (1,2,3...) within the selected pages that switch. Empty = none, invalid = null
 function cpos(f){
   const text = (f.cp || "").replace(/ /g, "");
   if (!text || +S.nup > 1 || !f.pages) return [];
@@ -459,20 +459,20 @@ function cpos(f){
 }
 
 function drawList(){
-  $("drop").firstChild.textContent = files.length ? "+ Innum files serkka " : "+ Files serkkavum ";
+  $("drop").firstChild.textContent = files.length ? "+ Add more files " : "+ Add files ";
   const box = $("list"); box.textContent = "";
   files.forEach((f, i) => {
     const row = el("div", "file" + (i === sel ? " sel" : ""));
     const info = el("div");
     info.append(el("b", "", f.name),
-      el("small", f.error ? "bad" : "", f.error || (f.pages ? f.pages + " page" + (f.pages > 1 ? "s" : "") : "Pages ennudhu...")));
+      el("small", f.error ? "bad" : "", f.error || (f.pages ? f.pages + " page" + (f.pages > 1 ? "s" : "") : "Counting pages...")));
     info.onclick = () => { sel = i; render(); };
     const del = el("button", "", "\u2715"); del.setAttribute("aria-label", "Remove");
     del.onclick = () => { files.splice(i, 1); sel = 0; render(); };
     row.append(info, del);
     if (files.length > 1){
       const opts = el("div", "row"), c = el("select"), k = el("input");
-      [["","Common colour"],["bw","B&W"],["color","Colour"]].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; c.append(o); });
+      [["","Default colour"],["bw","B&W"],["color","Colour"]].forEach(([v, t]) => { const o = el("option", "", t); o.value = v; c.append(o); });
       c.value = f.color; c.onchange = () => { f.color = c.value; sel = i; render(); };
       k.type = "number"; k.min = 1; k.max = 50; k.placeholder = "Copies"; k.value = f.copies || "";
       k.onchange = () => { f.copies = Math.min(50, Math.max(0, parseInt(k.value) || 0)); render(); };
@@ -481,7 +481,7 @@ function drawList(){
     if (f.pages > 1 && !f.error && +S.nup === 1){
       const base = f.color || S.color, cp = el("input", "cp" + (cpos(f) === null ? " bad" : ""));
       cp.type = "text"; cp.inputMode = "text"; cp.maxLength = 60; cp.value = f.cp || "";
-      cp.placeholder = (base === "bw" ? "Colour venum pages (ex: 5,9)" : "B&W venum pages (ex: 5,9)");
+      cp.placeholder = (base === "bw" ? "Pages to print in colour (e.g. 5,9)" : "Pages to print in B&W (e.g. 5,9)");
       cp.oninput = () => { f.cp = cp.value; cp.classList.toggle("bad", cpos(f) === null); askPrice(); preview(); };
       row.append(cp);
     }
@@ -543,8 +543,8 @@ function preview(){
   stack.classList.toggle("land", land);
   stack.classList.toggle("bw", S.mode !== "passport" && ((S.mode === "normal" && files[sel] && files[sel].color) || S.color) === "bw");
   const p = $("sheets"); p.textContent = "";
-  if (quote){ p.append(el("b", "", quote.sheets), document.createTextNode(" sheet" + (quote.sheets > 1 ? "s" : "") + " varum")); }
-  else p.textContent = "File serthaa inga theriyum";
+  if (quote){ p.append(el("b", "", quote.sheets), document.createTextNode(" sheet" + (quote.sheets > 1 ? "s" : ""))); }
+  else p.textContent = "Add a file to see it here";
 }
 
 /* ---------- price ---------- */
@@ -577,19 +577,19 @@ function askPrice(){
       if (mine !== seq) return;
       if (!r.ok) throw new Error(d.error);
       quote = d; showPrice(); preview();
-    } catch(e){ if (mine === seq) $("err").textContent = e.message || "Price edukka mudiyala"; }
+    } catch(e){ if (mine === seq) $("err").textContent = e.message || "Couldn't get the price"; }
   }, 300);
 }
 
 function showPrice(){
   let msg = "";
   if (S.mode === "normal" && files.length === 1 && files[0].pages && !picked(files[0].pages))
-    msg = `Page range thappu (1 - ${files[0].pages})`;
+    msg = `Invalid page range (1 - ${files[0].pages})`;
   else if (S.mode === "normal" && files.some(f => f.pages && cpos(f) === null))
-    msg = "Colour pages thappu (ex: 5,9 illa 2-4)";
-  else if (quote && quote.over) msg = `Max ${quote.max_pages} pages mattum`;
+    msg = "Invalid page numbers for colour / B&W (e.g. 5,9 or 2-4)";
+  else if (quote && quote.over) msg = `Maximum ${quote.max_pages} pages`;
   else if (quote && quote.coupon_error) msg = quote.coupon_error;
-  else if (shop && !shop.open) msg = "Shop ippo close-la irukku";
+  else if (shop && !shop.open) msg = "The shop is currently closed";
   $("err").textContent = msg;
   $("total").textContent = quote ? money(quote.price) : "\u20B90";
   $("send").disabled = busy || !quote || quote.over || !!quote.coupon_error || !shop || !shop.open;
@@ -605,7 +605,7 @@ function showPrice(){
   }
   const bill = $("bill"); bill.textContent = "";
   const line = (a, b) => { const p = el("p"); p.append(el("span", "", a), el("span", "", b)); bill.append(p); };
-  if (!quote){ line("Innum file serkkala", ""); return; }
+  if (!quote){ line("No files added yet", ""); return; }
   const it = items() || [];
   it.forEach((x, i) => {
     const name = S.mode === "normal" ? files[i].name.slice(0, 24) : S.mode === "id" ? "ID card" : "Passport photos";
@@ -680,7 +680,7 @@ async function loadShop(){
 function send(){
   if (busy) return;
   if (!S.place){
-    $("err").textContent = "Kadaila irukkeengala, veliya-va nu select pannunga";
+    $("err").textContent = "Please select whether you're at the shop or outside";
     document.querySelector('[data-key="place"]').scrollIntoView({block:"center", behavior:"smooth"});
     return;
   }
@@ -701,16 +701,16 @@ function send(){
   }
   busy = true; $("send").disabled = true;
   const x = new XMLHttpRequest();
-  const done = msg => { busy = false; $("send").textContent = "Print-ku anuppu"; showPrice(); if (msg) $("err").textContent = msg; };
-  x.upload.onprogress = e => { if (e.lengthComputable) $("send").textContent = e.loaded < e.total ? `Pogudhu ${Math.round(e.loaded / e.total * 100)}%` : "Ready pannudhu..."; };
-  x.onerror = () => done("Net problem. Thirumba try pannunga");
+  const done = msg => { busy = false; $("send").textContent = "Send to print"; showPrice(); if (msg) $("err").textContent = msg; };
+  x.upload.onprogress = e => { if (e.lengthComputable) $("send").textContent = e.loaded < e.total ? `Uploading ${Math.round(e.loaded / e.total * 100)}%` : "Processing..."; };
+  x.onerror = () => done("Network problem. Please try again");
   x.onload = () => {
     let d = {};
     try { d = JSON.parse(x.responseText); } catch(e){}
-    if (x.status !== 200 || !d.token) return done(d.error || "Anuppa mudiyala");
+    if (x.status !== 200 || !d.token) return done(d.error || "Couldn't send the order");
     store.set("last", {color:S.color, sides:S.sides, nup:S.nup, orient:S.orient, copies:S.copies});
     const order = {token:d.token, warn:d.warn || "", express:S.express};
-    S.express = false;                    // adutha order-ku thaanaa on aaga koodaadhu
+    S.express = false;                    // must not turn on by itself for the next order
     store.set("order", order);
     remember(d.token);
     files = []; slots = [null,null,null,null]; sel = 0;
@@ -722,7 +722,7 @@ function send(){
   x.send(fd);
 }
 
-// My Orders page (/shops) idha padikkum
+// read by the My Orders page (/shops)
 function remember(token){
   try {
     const list = JSON.parse(localStorage.getItem("myorders")) || [];
@@ -734,9 +734,9 @@ function remember(token){
 
 /* ---------- token tracking ---------- */
 let current = null, poll, shownCoupons = "";
-const TEXT = {waiting:["Waiting","Shop owner Print azhuthuvaar"], queued:["Queue-la","Unga turn varudhu"],
-  printing:["Print aagudhu","Konjam wait pannunga"], ready:["Ready!","Counter-la token kaattunga"],
-  delivered:["Kuduthaachu","Nandri!"], cancelled:["Cancelled","Indha order cancel aayiduchu"], failed:["Print aagala","Shop-la sollunga"]};
+const TEXT = {waiting:["Waiting","Waiting for the shop owner to press Print"], queued:["In queue","Your turn is coming up"],
+  printing:["Printing","Please wait a moment"], ready:["Ready!","Show your token at the counter"],
+  delivered:["Delivered","Thank you!"], cancelled:["Cancelled","This order has been cancelled"], failed:["Print failed","Please let the shop know"]};
 
 function showTrack(order, animate){
   if (animate && !(history.state && history.state.track)) history.pushState({track:true}, "");
@@ -767,8 +767,8 @@ async function check(){
     const d = await r.json();
     const [title, info] = TEXT[d.status] || [d.status, ""];
     $("state").textContent = title; $("state").className = "state " + d.status;
-    $("info").textContent = d.status === "queued" ? `Munnadi ${d.ahead} order, sumaar ${d.eta_min} min`
-      : d.status === "waiting" && !d.paid ? "Pay pannunga. Shop confirm pannadhum print aagum" : info;
+    $("info").textContent = d.status === "queued" ? `Orders ahead: ${d.ahead}, approx. ${d.eta_min} min`
+      : d.status === "waiting" && !d.paid ? "Please pay. Printing starts once the shop confirms" : info;
     const q = $("queue"); q.textContent = "";
     if (d.status === "queued"){
       for (let i = 0; i < Math.min(d.ahead, 12); i++) q.append(el("span", "dot"));
@@ -783,13 +783,13 @@ async function check(){
     $("rate").hidden = !["ready","delivered"].includes(d.status);
     drawStars(order, d.rated || 0);
     if (d.status === "cancelled" || (d.status === "delivered" && d.paid)) return;
-  } catch(e){ if (order === current) $("info").textContent = "Net problem, thirumba paakkudhu..."; }
+  } catch(e){ if (order === current) $("info").textContent = "Network problem, retrying..."; }
   if (order === current) poll = setTimeout(check, 8000);
 }
 
 function drawStars(order, rated){
   const box = $("stars"); box.textContent = "";
-  $("rateText").textContent = rated ? "Nandri! Unga rating" : "Eppadi irundhuchu?";
+  $("rateText").textContent = rated ? "Thank you! Your rating" : "How was it?";
   for (let i = 1; i <= 5; i++){
     const b = el("button", i <= rated ? "on" : "", "\u2605");
     b.type = "button"; b.disabled = !!rated; b.setAttribute("aria-label", i + " star");
@@ -800,14 +800,14 @@ function drawStars(order, rated){
         if (order !== current) return;
         if (r.ok) return drawStars(order, i);
         $("rateText").textContent = (await r.json()).error;
-      } catch(e){ $("rateText").textContent = "Net problem, thirumba try pannunga"; }
+      } catch(e){ $("rateText").textContent = "Network problem, please try again"; }
       box.querySelectorAll("button").forEach(x => x.disabled = false);
     };
     box.append(b);
   }
 }
 
-// expiry server-la UTC time-a irukku
+// expiry is stored as UTC time on the server
 const expired = c => new Date(String(c.expires).replace(" ", "T") + "Z") <= new Date();
 
 function drawCoupons(all){
@@ -818,7 +818,7 @@ function drawCoupons(all){
   const box = $("coupons"); box.textContent = "";
   list.forEach(c => {
     const card = el("div", "scratch");
-    card.append(el("small", "", "UNGALUKKU REWARD"), el("div", "code", c.kind === "brand" ? c.reward_code : c.code), el("b", "", c.text));
+    card.append(el("small", "", "A REWARD FOR YOU"), el("div", "code", c.kind === "brand" ? c.reward_code : c.code), el("b", "", c.text));
     if (c.details) card.append(el("p", "", c.details));
     card.append(el("p", "", "Valid: " + String(c.expires).slice(0, 10) + (c.used ? " (used)" : "")));
     if (/^https?:\/\//.test(c.link)){ const a = el("a", "", "Open offer"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; card.append(a); }
@@ -833,7 +833,7 @@ function cover(card, code){
   const g = cv.getContext("2d");
   g.fillStyle = "#8b90b8"; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = "#fff"; g.font = "bold 18px system-ui"; g.textAlign = "center";
-  g.fillText("Inga thechu paarunga", cv.width / 2, cv.height / 2);
+  g.fillText("Scratch here", cv.width / 2, cv.height / 2);
   g.globalCompositeOperation = "destination-out";
   let down = false, moves = 0;
   const rub = e => {
@@ -857,12 +857,12 @@ function newOrder(){
   current = null;
   $("track").hidden = true; $("order").hidden = $("bar").hidden = false;
   $("resume").hidden = !old;
-  if (old){ $("resume").textContent = `Token ${old.token} status paarkka \u2192`; $("resume").onclick = () => showTrack(old, true); }
+  if (old){ $("resume").textContent = `View status of token ${old.token} \u2192`; $("resume").onclick = () => showTrack(old, true); }
 }
 
 /* ---------- events ---------- */
 $("files").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
-// computer-la files-a izhuthu podalam (drag & drop)
+// on a computer, files can be dragged and dropped
 const drop = $("drop");
 ["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
@@ -879,11 +879,11 @@ $("coupon").oninput = askPrice;
 $("pull").onclick = () => {
   const open = $("bill").hidden;
   $("bill").hidden = !open; $("pull").setAttribute("aria-expanded", open);
-  $("pull").textContent = open ? "\u25BC BILL MOODU" : "\u25B2 BILL PAARKKA";
+  $("pull").textContent = open ? "\u25BC HIDE BILL" : "\u25B2 VIEW BILL";
 };
 $("express").onclick = () => { S.express = !S.express; render(); };
 $("send").onclick = send;
-// token screen-la irundhu back = order form; form-la irundhu back = shops
+// back from the token screen = order form; back from the form = shops
 $("again").onclick = () => history.state && history.state.track ? history.back() : newOrder();
 $("back").onclick = () => {
   const fromShops = document.referrer.startsWith(location.origin + "/shops");
@@ -896,11 +896,11 @@ window.addEventListener("popstate", e => {
   else if (current) newOrder();
 });
 $("cancel").onclick = async () => {
-  if (!confirm("Order cancel pannanuma?")) return;
+  if (!confirm("Cancel this order?")) return;
   try {
     const r = await fetch(`${BASE}/api/cancel/${current.token}`, {method:"POST"});
     if (!r.ok) alert((await r.json()).error);
-  } catch(e){ alert("Cancel aagala, thirumba try pannunga"); }
+  } catch(e){ alert("Couldn't cancel, please try again"); }
   check();
 };
 const last = store.get("last");
@@ -910,14 +910,14 @@ render();
 loadShop();
 setInterval(loadShop, 30000);
 let saved = store.get("order");
-const asked = location.hash.slice(1);                 // My Orders-la irundhu vandhaa
+const asked = location.hash.slice(1);                 // when coming from My Orders
 if (/^[0-9A-F]{6}$/.test(asked)){
   if (!saved || saved.token !== asked) saved = {token:asked, warn:""};
   store.set("order", saved);
   history.replaceState(null, "", location.pathname);
 }
 if (saved) remember(saved.token);
-// My Orders-la irundhu vandhaalo, token screen-a refresh pannaalo mattum token kaattu
+// show the token only when coming from My Orders or when the token screen is refreshed
 if (saved && (asked === saved.token || (history.state && history.state.track))) showTrack(saved);
 else newOrder();
 </script>

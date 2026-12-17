@@ -16,7 +16,7 @@ a,button,select,input{touch-action:manipulation}
 [hidden]{display:none!important}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);padding-bottom:calc(104px + env(safe-area-inset-bottom));
   background:var(--bg)}
-/* fixed glow layer: background-attachment:fixed phone-la lag aagum */
+/* fixed glow layer: background-attachment:fixed lags on phones */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(900px 520px at 90% -8%,#3b40aa88,transparent 62%),radial-gradient(700px 520px at -12% 30%,#7a2fb844,transparent 62%),radial-gradient(600px 400px at 60% 105%,#1f8fa633,transparent 60%)}
 .wrap{max-width:480px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
@@ -132,8 +132,8 @@ small.stars{display:block;color:var(--amber);font-weight:800}
 .mid{min-width:0}
 .mid small{display:block}
 .arrow{grid-column:1/-1;min-height:48px;gap:8px;border-radius:14px;font-size:15px;background:var(--grad);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;text-decoration:none}
-.arrow::before{content:"Print pannu"}
-.arrow.dull::before{content:"Shop paarkka"}
+.arrow::before{content:"Print"}
+.arrow.dull::before{content:"View shop"}
 .arrow.dull{background:var(--line);color:var(--txt);box-shadow:none}
 .row .est{margin-top:10px}
 .row .acts{margin-top:8px}
@@ -245,7 +245,7 @@ nav button.on{background:var(--grad);color:var(--ink)}
 .fgo{margin-top:auto;background:var(--ink);color:var(--lime);border-radius:99px;text-align:center;padding:12px;font-weight:900}
 .fcard.off .fgo{background:#12143a99;color:#fff}
 
-/* chinna phone: grid view single column */
+/* small phones: grid view single column */
 @media (max-width:339px){ #shops.grid{grid-template-columns:1fr}}
 /* tablet / desktop */
 @media (min-width:720px){
@@ -255,7 +255,7 @@ nav button.on{background:var(--grad);color:var(--ink)}
   #shops .empty{grid-column:1/-1}
   nav{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:12px;padding:6px;border:1px solid #ffffff1c;border-radius:22px}
 }
-/* hover mouse irukkura device-ku mattum, phone-la stuck aagaadhu */
+/* only for devices with a mouse, so hover doesn't stick on phones */
 @media (hover:hover){
   .chip:hover,.acts>*:hover{border-color:var(--lime)}
   .card.row:hover{border-color:var(--line);background:#ffffff0c}
@@ -270,25 +270,25 @@ nav button.on{background:var(--grad);color:var(--ink)}
   <header class="hdr"><a class="logo" href="/" aria-label="printq home"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>print<i>q</i></span></a><a class="pill" href="/login">Shop login</a></header>
   <main data-tab="shops">
     <div class="hero">
-      <h1>Queue-la<br><em>nikkaadheenga</em></h1>
-      <small>Phone-la upload pannunga, token vaangunga</small>
+      <h1>Skip the<br><em>queue</em></h1>
+      <small>Upload from your phone, get a token</small>
       <div class="stats" id="stats"></div>
     </div>
-    <div class="searchbar"><input class="search" id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Shop thedunga" placeholder="Shop peru / area thedunga"></div>
+    <div class="searchbar"><input class="search" id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search shops" placeholder="Search by shop name / area"></div>
     <div id="live"></div>
     <div data-ad="shops" data-max="1"></div>
     <div id="feat" hidden></div>
     <div class="calc">
-      <label for="pages">VILAI CALCULATOR</label>
+      <label for="pages">PRICE CALCULATOR</label>
       <div>
-        <input id="pages" type="number" min="1" max="5000" inputmode="numeric" placeholder="Evlo pages?">
+        <input id="pages" type="number" min="1" max="5000" inputmode="numeric" placeholder="How many pages?">
         <button class="chip" id="ctype">B&amp;W</button>
       </div>
     </div>
     <div class="chips">
-      <button class="chip" id="cheap">Kammi vilai</button>
-      <button class="chip" id="near">Pakkathula irukkuradhu</button>
-      <button class="chip" id="openOnly">Open mattum</button>
+      <button class="chip" id="cheap">Lowest price</button>
+      <button class="chip" id="near">Near me</button>
+      <button class="chip" id="openOnly">Open only</button>
       <button class="chip" id="top4">&#9733; 4+ rating</button>
       <button class="chip" id="favOnly">&#9825; Favourites</button>
     </div>
@@ -296,8 +296,8 @@ nav button.on{background:var(--grad);color:var(--ink)}
       <label class="sortbox"><span>Sort</span>
         <select id="sort" aria-label="Sort shops">
           <option value="auto">Best match</option>
-          <option value="cheap">Kammi vilai</option>
-          <option value="near">Pakkathula</option>
+          <option value="cheap">Lowest price</option>
+          <option value="near">Nearest</option>
           <option value="rating">Top rated</option>
           <option value="recent">Recently used</option>
         </select></label>
@@ -315,13 +315,13 @@ nav button.on{background:var(--grad);color:var(--ink)}
   <main data-tab="coupons" hidden><h1>Coupons</h1><div data-ad="coupons" data-max="1"></div><div id="coupons"></div></main>
   <div data-ad="bottom" data-max="1"></div>
   <section class="adv" aria-label="Advertise with us">
-    <h2>📢 Ad / Coupon podanuma?</h2>
-    <small>Unga business-a printq customers-ku kaattunga</small>
+    <h2>📢 Want to post an ad or coupon?</h2>
+    <small>Show your business to printq customers</small>
     <div class="acts">
-      <a class="main" href="https://wa.me/918667694224?text=Enakku%20ad%20%2F%20coupon%20podanum" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="main" href="https://wa.me/918667694224?text=I%20would%20like%20to%20post%20an%20ad%20%2F%20coupon" target="_blank" rel="noopener">WhatsApp</a>
       <a href="tel:+918667694224">📞 8667694224</a>
     </div>
-    <div class="acts"><a href="/advertise">Details anuppunga</a></div>
+    <div class="acts"><a href="/advertise">Send details</a></div>
   </section>
   <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8ff3d"/><circle cx="21" cy="21" r="9" fill="none" stroke="#12143a" stroke-width="5"/><circle cx="21" cy="21" r="2.4" fill="#12143a"/><path d="M30 12v25h8" fill="none" stroke="#12143a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Powered by <b>print<i>q</i></b></span></div>
 </div>
@@ -373,13 +373,13 @@ function drawShops(){
       : isFav(b) - isFav(a) || rank(a) - rank(b));
   $("cnt").textContent = list.length + (list.length === 1 ? " shop" : " shops");
   drawFeatured(q); drawFavs(q);
-  if (!list.length) return empty(box, favOnly ? "Innum favourite shop illa. Shop pakkathula \u2606 thattunga." : "Shop edhuvum kidaikala");
+  if (!list.length) return empty(box, favOnly ? "No favourite shops yet. Tap the \u2606 next to a shop." : "No shops found");
   const tints = ["#9fe8ff", "#ff9ecb", "#ffd166", "#b9a7ff"];
   list.forEach((s, i) => {
     const d = km(s);
     const card = el("div", "card row");
     const where = [s.area, s.address].filter(Boolean).join(", ");
-    const extra = [d !== null ? d.toFixed(1) + " km" : "", rank(s) === 0 ? "Kadaisiya pona shop" : ""].filter(Boolean).join(" \u2022 ");
+    const extra = [d !== null ? d.toFixed(1) + " km" : "", rank(s) === 0 ? "Last used shop" : ""].filter(Boolean).join(" \u2022 ");
     const star = el("button", "star" + (isFav(s) ? " on" : ""), isFav(s) ? "\u2605" : "\u2606");
     star.setAttribute("aria-label", "Favourite"); star.setAttribute("aria-pressed", !!isFav(s));
     star.onclick = () => {
@@ -397,24 +397,24 @@ function drawShops(){
       pills(s),
       el("small", "", [where, extra].filter(Boolean).join(" \u2022 ")));
     const go = link("arrow" + (s.open ? "" : " dull"), "\u2192", href);
-    go.setAttribute("aria-label", s.name + (s.open ? " - print pannu" : " - shop paarkka"));
+    go.setAttribute("aria-label", s.name + (s.open ? " - print" : " - view shop"));
     line.append(face, mid, star, go);
     if (s.featured) card.append(el("span", "bestbadge ad", "AD"), " ");
     if (s.best) card.append(el("span", "bestbadge", "\uD83C\uDFC6 BEST SELLER"));
     card.append(line);
     if (s.problem) card.append(el("p", "warn", "Printer problem: " + s.problem));
     const n = Math.min(5000, parseInt($("pages").value) || 0);
-    if (n > 0) card.append(el("div", "est", `${n} pages ${colour ? "colour" : "B&W"}: sumaar ${money(n * rate(s))}`));
+    if (n > 0) card.append(el("div", "est", `${n} pages ${colour ? "colour" : "B&W"}: approx. ${money(n * rate(s))}`));
     const acts = el("div", "acts");
     const place = s.lat != null && s.lng != null ? `${s.lat},${s.lng}` : [s.name, s.address, s.area].filter(Boolean).join(", ");
-    const map = link("", "Vazhi kaattu", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place));
+    const map = link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place));
     map.target = "_blank"; map.rel = "noopener";
     const share = el("button", "", "Share");
     share.onclick = async () => {
       const url = location.origin + href;
       try {
         if (navigator.share) await navigator.share({title:s.name, url});
-        else { await navigator.clipboard.writeText(url); share.textContent = "Link copy aachu"; }
+        else { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
       } catch(e){}
     };
     acts.append(map, share); card.append(acts);
@@ -427,7 +427,7 @@ const FEAT_MAX = 5, featSeed = Math.random();
 function featuredShops(){
   const all = SHOPS.filter(s => s.featured);
   const open = all.filter(s => s.open), shut = all.filter(s => !s.open);
-  const k = open.length ? Math.floor(featSeed * open.length) : 0;   // ovvoru visit-kum vera shop mudhalla varum
+  const k = open.length ? Math.floor(featSeed * open.length) : 0;   // a different shop comes first on each visit
   return [...open.slice(k), ...open.slice(0, k), ...shut].slice(0, FEAT_MAX);
 }
 
@@ -442,7 +442,7 @@ function drawFeatured(q){
   const n = Math.min(5000, parseInt($("pages").value) || 0);
   list.forEach(s => {
     const a = link("fcard" + (s.open ? "" : " off"), "", `/s/${s.slug}/`);
-    a.setAttribute("aria-label", s.name + (s.open ? " - print pannu" : " - shop paarkka"));
+    a.setAttribute("aria-label", s.name + (s.open ? " - print" : " - view shop"));
     const top = el("div", "ftop");
     top.append(el("span", "badge" + (s.open ? "" : " off"), s.open ? "OPEN" : "CLOSED"), el("span", "fad", "AD"));
     const rates = el("div", "frates");
@@ -451,8 +451,8 @@ function drawFeatured(q){
     });
     a.append(top, el("h3", "", s.name), el("small", "", [s.area, s.address].filter(Boolean).join(", ")), rates, el("small", "fstars", starText(s)));
     if (s.best) a.append(el("span", "fbest", "🏆 BEST SELLER"));
-    if (n > 0) a.append(el("div", "fest", `${n} pages: sumaar ${money(n * rate(s))}`));
-    a.append(el("span", "fgo", s.open ? "Print pannu →" : "Shop paarkka"));
+    if (n > 0) a.append(el("div", "fest", `${n} pages: approx. ${money(n * rate(s))}`));
+    a.append(el("span", "fgo", s.open ? "Print →" : "View shop"));
     row.append(a);
   });
   box.append(head, row);
@@ -470,7 +470,7 @@ function drawFavs(q){
   const favs = SHOPS.filter(isFav);
   box.hidden = !favs.length || favOnly || !!q;
   if (box.hidden) return;
-  box.append(el("small", "favh", "\u2605 UNGA FAVOURITES"));
+  box.append(el("small", "favh", "\u2605 YOUR FAVOURITES"));
   const row = el("div", "favrow");
   favs.forEach(s => {
     const a = link("favchip" + (s.open ? "" : " off"), "", `/s/${s.slug}/`);
@@ -480,7 +480,7 @@ function drawFavs(q){
   box.append(row);
 }
 
-const starText = s => s.nrating ? `\u2605 ${s.rating.toFixed(1)} (${s.nrating})` : "\u2606 Innum rating illa";
+const starText = s => s.nrating ? `\u2605 ${s.rating.toFixed(1)} (${s.nrating})` : "\u2606 No ratings yet";
 
 const isFav = s => (read("favs") || []).includes(s.slug);
 
@@ -488,9 +488,9 @@ function drawStats(){
   const box = $("stats"); box.textContent = "";
   const open = SHOPS.filter(s => s.open);
   const add = (v, t) => { const d = el("div"); d.append(el("b", "", v), el("small", "", t)); box.append(d); };
-  add(open.length, "Ippo open");
-  add(SHOPS.length, "Motha shops");
-  if (open.length) add(money(Math.min(...open.map(s => s.bw))), "B&W mudhal");
+  add(open.length, "Open now");
+  add(SHOPS.length, "Total shops");
+  if (open.length) add(money(Math.min(...open.map(s => s.bw))), "B&W from");
 }
 
 function drawLive(){
@@ -499,14 +499,14 @@ function drawLive(){
   (read("myorders") || []).filter(o => !o.hidden && steps.includes(o.status)).slice(0, 3).forEach(o => {
     const a = link("live", "", `${o.base}/#${o.token}`), bar = el("div", "track");
     a.append(el("b", "", o.token), ` \u2022 ${NAMES[o.status]} \u2022 ${o.shop}`);
-    if (o.status === "queued") a.append(el("div", "", `Munnadi ${o.ahead} order, sumaar ${o.eta} min`));
+    if (o.status === "queued") a.append(el("div", "", `Orders ahead: ${o.ahead}, approx. ${o.eta} min`));
     steps.forEach((_, i) => bar.append(el("i", i <= steps.indexOf(o.status) ? "on" : "")));
     a.append(bar); box.append(a);
   });
 }
 
 /* ---------- orders ---------- */
-const NAMES = {waiting:"Waiting", queued:"Queue-la", printing:"Print aagudhu", ready:"Ready", delivered:"Kuduthaachu", cancelled:"Cancelled", failed:"Print aagala"};
+const NAMES = {waiting:"Waiting", queued:"In queue", printing:"Printing", ready:"Ready", delivered:"Delivered", cancelled:"Cancelled", failed:"Print failed"};
 const done = o => ["delivered", "cancelled", "failed", "gone"].includes(o.status);
 
 async function refresh(){
@@ -522,16 +522,16 @@ async function refresh(){
       if (d.coupons) o.coupons = d.coupons;
     } catch(e){}
   }));
-  // naduvula pudhu order serndhirundhaa adhu azhiyakkoodaadhu
+  // a new order added in the meantime must not be lost
   const now = read("myorders") || [];
   write("myorders", now.map(n => {
     const u = list.find(o => o.base === n.base && o.token === n.token);
-    return u ? {...u, hidden:n.hidden} : n;              // naduvula azhichadhu thirumba varakoodaadhu
+    return u ? {...u, hidden:n.hidden} : n;              // one deleted in the meantime must not come back
   }));
   drawLive(); drawOrders(); drawCoupons();
 }
 
-// My orders list-la irundhu mattum maraikkum (coupon irundhaa Coupons tab-la irukkum)
+// only hides from the My orders list (its coupons stay in the Coupons tab)
 function hideOrders(match){
   write("myorders", (read("myorders") || []).map(o => match(o) ? {...o, hidden:true} : o));
   drawLive(); drawOrders();
@@ -541,25 +541,25 @@ const old = o => done(o) || (o.status === "ready" && o.paid);
 function drawOrders(){
   const box = $("orders"); box.textContent = "";
   const list = (read("myorders") || []).filter(o => !o.hidden).sort((a, b) => done(a) - done(b) || b.at - a.at);
-  if (!list.length) return empty(box, "Innum order illa. Shops-la oru shop select pannunga.");
+  if (!list.length) return empty(box, "No orders yet. Pick a shop from the Shops tab.");
   if (list.some(old)){
-    const all = el("button", "clearold", "Pazhaya orders ellaam azhikka");
-    all.onclick = () => { if (confirm("Mudinja pazhaya orders ellaam list-la irundhu azhikkanuma?")) hideOrders(old); };
+    const all = el("button", "clearold", "Delete all old orders");
+    all.onclick = () => { if (confirm("Delete all completed old orders from the list?")) hideOrders(old); };
     box.append(all);
   }
   list.forEach(o => {
     const card = el("div", "ticket"), top = el("div", "top"), info = el("div");
     info.append(el("h2", "", o.shop), el("small", "", new Date(o.at).toLocaleString("en-IN", {dateStyle:"medium", timeStyle:"short"})));
-    top.append(info, el("span", "badge " + (o.status === "gone" ? "old" : o.status || "old"), o.status === "gone" ? "Pazhaiyadhu" : NAMES[o.status] || "..."));
+    top.append(info, el("span", "badge " + (o.status === "gone" ? "old" : o.status || "old"), o.status === "gone" ? "Old" : NAMES[o.status] || "..."));
     card.append(top);
-    if (o.status === "queued") card.append(el("small", "", `Munnadi ${o.ahead} order, sumaar ${o.eta} min`));
-    if (o.price !== undefined) card.append(el("p", "", money(o.price) + (o.paid ? " - Paid ✓" : " - Innum pay pannala")));
+    if (o.status === "queued") card.append(el("small", "", `Orders ahead: ${o.ahead}, approx. ${o.eta} min`));
+    if (o.price !== undefined) card.append(el("p", "", money(o.price) + (o.paid ? " - Paid ✓" : " - Not paid yet")));
     const t = el("div", "token", o.token);
-    if (o.status !== "gone") t.append(link("", "Paarkka →", `${o.base}/#${o.token}`));
-    const del = el("button", "del", "\uD83D\uDDD1 Azhikka");
+    if (o.status !== "gone") t.append(link("", "View →", `${o.base}/#${o.token}`));
+    const del = el("button", "del", "\uD83D\uDDD1 Delete");
     del.onclick = () => {
-      const msg = old(o) ? `Token ${o.token} list-la irundhu azhikkanuma?`
-        : `Token ${o.token} innum mudiyala. List-la irundhu azhichaalum order cancel aagaadhu. Token-a ezhudhi vechukonga. Azhikkanuma?`;
+      const msg = old(o) ? `Delete token ${o.token} from the list?`
+        : `Token ${o.token} isn't completed yet. Deleting it from the list won't cancel the order. Please note down the token. Delete it?`;
       if (confirm(msg)) hideOrders(x => x.base === o.base && x.token === o.token);
     };
     card.append(t, del); box.append(card);
@@ -567,14 +567,14 @@ function drawOrders(){
 }
 
 /* ---------- coupons ---------- */
-// expiry server-la UTC time-a irukku
+// expiry is stored as UTC time on the server
 const expired = c => new Date(String(c.expires).replace(" ", "T") + "Z") <= new Date();
 
 function drawCoupons(){
   const box = $("coupons"); box.textContent = "";
   const list = (read("myorders") || []).flatMap(o => (o.coupons || []).map(c => ({...c, shop:o.shop, base:o.base})))
     .filter(c => !expired(c));
-  if (!list.length) return empty(box, "Innum coupon illa. Order-ku pay panna apram inga varum.");
+  if (!list.length) return empty(box, "No coupons yet. They'll appear here after you pay for an order.");
   const dead = c => c.used;
   list.sort((a, b) => dead(a) - dead(b));
   list.forEach(c => {
@@ -582,30 +582,30 @@ function drawCoupons(){
     const card = el("div", "coupon" + (dead(c) ? " dead" : ""));
     card.append(el("small", "", c.shop), el("div", "code", code), el("b", "", c.text));
     if (c.details) card.append(el("small", "", c.details));
-    card.append(el("small", "", c.used ? "Use aayiduchu" : "Valid: " + String(c.expires).slice(0, 10)));
+    card.append(el("small", "", c.used ? "Used" : "Valid: " + String(c.expires).slice(0, 10)));
     if (!dead(c)){
-      const b = el("button", "copy", "Code copy");
+      const b = el("button", "copy", "Copy code");
       b.onclick = async () => {
-        try { await navigator.clipboard.writeText(code); b.textContent = "Copy aachu ✓"; }
-        catch(e){ b.textContent = "Code-a ezhudhikonga"; }
+        try { await navigator.clipboard.writeText(code); b.textContent = "Copied ✓"; }
+        catch(e){ b.textContent = "Please note down the code"; }
       };
       card.append(b);
       if (/^https?:\/\//.test(c.link)){ const a = link("copy", "Open offer", c.link); a.target = "_blank"; a.rel = "noopener"; card.append(" ", a); }
     }
     box.append(card);
-    const key = c.base + "sc" + c.code;                 // upload page-um idhe key
+    const key = c.base + "sc" + c.code;                 // the upload page uses this same key
     if (!dead(c) && !read(key)) cover(card, key);
   });
 }
 
 function cover(card, key){
-  if (!card.clientWidth) return;                        // tab theriyaadhappo size theriyaadhu
+  if (!card.clientWidth) return;                        // size is unknown while the tab is hidden
   const cv = el("canvas"); card.append(cv);
   cv.width = card.clientWidth; cv.height = card.clientHeight;
   const g = cv.getContext("2d");
   g.fillStyle = "#8b90b8"; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = "#fff"; g.font = "bold 18px system-ui"; g.textAlign = "center";
-  g.fillText("Inga thechu paarunga", cv.width / 2, cv.height / 2);
+  g.fillText("Scratch here", cv.width / 2, cv.height / 2);
   g.globalCompositeOperation = "destination-out";
   let down = false, moves = 0;
   const rub = e => {
@@ -628,7 +628,7 @@ function show(tab){
   if (!["shops", "orders", "coupons"].includes(tab)) tab = "shops";
   document.querySelectorAll("main").forEach(m => m.hidden = m.dataset.tab !== tab);
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === tab));
-  // "#shops" id-um irukku, adhanaala browser list-ku scroll pannidum: shops tab-ku hash vendaam
+  // there is also a "#shops" id, so the browser would scroll to the list: no hash for the shops tab
   history.replaceState(null, "", tab === "shops" ? location.pathname + location.search : "#" + tab);
   window.scrollTo(0, 0);
   if (tab === "shops"){ drawStats(); drawLive(); drawShops(); }
@@ -648,10 +648,10 @@ function toggleNear(){
   const btn = $("near");
   $("geo").textContent = "";
   if (here){ here = null; btn.classList.remove("on"); if (sortBy === "near") setSort("auto"); return drawShops(); }
-  if (!navigator.geolocation){ $("geo").textContent = "Indha phone-la location kidaikaadhu"; setSort("auto"); return; }
+  if (!navigator.geolocation){ $("geo").textContent = "Location isn't available on this phone"; setSort("auto"); return; }
   navigator.geolocation.getCurrentPosition(
     p => { here = {lat:p.coords.latitude, lng:p.coords.longitude}; btn.classList.add("on"); setSort("near"); drawShops(); },
-    () => { $("geo").textContent = "Location allow pannunga (HTTPS site-la dhaan velai seiyum)"; setSort("auto"); },
+    () => { $("geo").textContent = "Please allow location access (works only on an HTTPS site)"; setSort("auto"); },
     {timeout:10000});
 }
 $("near").onclick = toggleNear;
@@ -678,7 +678,7 @@ setInterval(() => { if (!document.hidden && location.hash !== "#coupons") refres
 show(location.hash.slice(1));
 </script>
 <script>
-/* area ads: last use panna shop / favourite shop-oda area; theriyalana "*" = ellaa ads */
+/* area ads: area of the last used shop / favourite shop; if unknown, "*" = all ads */
 (function(){var s=null;try{
   var o=JSON.parse(localStorage.getItem("myorders"))||[], f=JSON.parse(localStorage.getItem("favs"))||[];
   var slug=o.length?String(o[0].base).replace("/s/",""):(f[0]||"");
